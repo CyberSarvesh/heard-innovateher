@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, todayISO } from "@/lib/db";
 import { checkRedFlags } from "@/lib/redFlags";
 import type { Bleeding, Log, Symptom } from "@/lib/types";
 import Orb from "@/components/Orb";
-import Chips from "@/components/Chips";
+import MagicMoment from "@/components/MagicMoment";
 import RedFlagBanner from "@/components/RedFlagBanner";
 
 const painColor = (p: number) => {
@@ -40,6 +40,12 @@ export default function Today() {
       await db.logs.update(id, { symptoms, impact: data.impact, pendingAI: false });
     } catch { await db.logs.update(id, { pendingAI: true }); }
   }
+
+  // Retry any note that could not be tagged earlier.
+  useEffect(() => {
+    db.logs.filter((l) => !!l.pendingAI && !!l.note).toArray().then((ls) => ls.forEach((l) => extract(l.id, l.note!)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function save() {
     setSaving(true);
@@ -87,9 +93,10 @@ export default function Today() {
           {todays.map((l) => (
             <article key={l.id} className="card p-5">
               <p className="num text-sm text-muted">Pain {l.pain}/10 · Feeling {l.feeling}/5 · Energy {l.energy}/5 · Bleeding {l.bleeding}</p>
-              {l.note && <p className="mt-2 italic">“{l.note}”</p>}
               <div className="mt-3">
-                {l.pendingAI ? <p className="text-sm text-muted">Saved. Tags will be added when AI is reachable.</p> : <Chips symptoms={l.symptoms} onRemove={(i) => removeChip(l, i)} />}
+                {l.pendingAI ? <p className="text-sm text-muted">Saved. Tags will be added when AI is reachable.</p>
+                  : l.note ? <MagicMoment note={l.note} symptoms={l.symptoms} onRemove={(i) => removeChip(l, i)} />
+                  : <p className="text-sm text-muted">No note, so no tags. Add a few words next time to see the magic.</p>}
               </div>
             </article>
           ))}
