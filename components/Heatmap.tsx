@@ -26,6 +26,7 @@ export default function Heatmap({ logs, cycles }: { logs: Log[]; cycles: Cycle[]
                 return (
                   <motion.g key={d} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: (r + d) * 0.015 }}>
                     <rect x={60 + d * (S + G)} y={20 + r * (S + G)} width={S} height={S} rx={7} fill={painFill(p)} opacity={p == null ? 0.5 : 1}><title>{`Cycle ${r + 1}, day ${d + 1}: ${p == null ? "no log" : `pain ${p}/10`}`}</title></rect>
+                    {p != null && <rect x={60 + d * (S + G) + 2.5} y={20 + r * (S + G) + 2.5} width={S - 5} height={S - 5} rx={5} fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={1} strokeDasharray="2 2" pointerEvents="none" />}
                     {p != null && p >= 2 && <text x={60 + d * (S + G) + S / 2} y={20 + r * (S + G) + S * 0.68} textAnchor="middle" fontSize="10" fill={p >= 4 ? "#fff" : "#2a1f2d"} className="num">{p}</text>}
                   </motion.g>
                 );
