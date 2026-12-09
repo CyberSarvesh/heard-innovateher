@@ -20,7 +20,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(true);
   useEffect(() => {
-    setOnboarded(localStorage.getItem("heard.onboarded") === "1");
+    const demo = new URLSearchParams(location.search).get("demo") === "1";
+    setOnboarded(demo || localStorage.getItem("heard.onboarded") === "1");
     document.documentElement.dataset.theme = localStorage.getItem("heard.theme") ?? "light";
     setReady(true);
   }, []);
