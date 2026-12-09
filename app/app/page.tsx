@@ -1,0 +1,110 @@
+"use client";
+import { useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db, todayISO } from "@/lib/db";
+import { checkRedFlags } from "@/lib/redFlags";
+import type { Bleeding, Log, Symptom } from "@/lib/types";
+import Orb from "@/components/Orb";
+import Chips from "@/components/Chips";
+import RedFlagBanner from "@/components/RedFlagBanner";
+
+const painColor = (p: number) => {
+  const stops = ["#81b29a", "#f2cc8f", "#e07a5f", "#9e2a4f"];
+  const x = (p / 10) * 3, i = Math.min(2, Math.floor(x)), f = x - i;
+  const h = (c: string) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16));
+  const [a, b] = [h(stops[i]), h(stops[i + 1])];
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
+};
+
+const BLEED: Bleeding[] = ["none", "spotting", "light", "medium", "heavy"];
+
+function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
+
+export default function Today() {
+  const [feeling, setFeeling] = useState(3), [pain, setPain] = useState(0), [energy, setEnergy] = useState(3);
+  const [bleeding, setBleeding] = useState<Bleeding>("none");
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [flags, setFlags] = useState<string[]>([]);
+  const today = todayISO();
+  const todays = useLiveQuery(() => db.logs.where("date").equals(today).toArray(), [today]) ?? [];
+  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const weekCount = useLiveQuery(async () => new Set((await db.logs.where("date").aboveOrEqual(weekAgo).toArray()).map((l) => l.date)).size, [weekAgo]) ?? 0;
+
+  async function extract(id: string, text: string) {
+    try {
+      const res = await fetch("/api/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note: text }) });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      const symptoms: Symptom[] = data.symptoms ?? [];
+      await db.logs.update(id, { symptoms, impact: data.impact, pendingAI: false });
+    } catch { await db.logs.update(id, { pendingAI: true }); }
+  }
+
+  async function save() {
+    setSaving(true);
+    const redFlags = checkRedFlags({ note, pain, bleeding });
+    setFlags(redFlags);
+    const log: Log = { id: crypto.randomUUID(), date: today, feeling: feeling as Log["feeling"], pain, energy: energy as Log["energy"], bleeding, note: note || undefined, symptoms: [], redFlags, createdAt: Date.now(), pendingAI: !!note };
+    await db.logs.add(log);
+    if (note.trim()) await extract(log.id, note.trim());
+    setNote(""); setSaving(false);
+  }
+
+  const removeChip = async (log: Log, i: number) => db.logs.update(log.id, { symptoms: log.symptoms.filter((_, k) => k !== i) });
+
+  return (
+    <div className="relative">
+      <div className="blob -right-10 -top-10 h-72 w-72 bg-primary" />
+      <p className="text-muted">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
+      <h1 className="mt-1 text-4xl md:text-5xl">{greeting()}. How are you <em className="text-primary">today</em>?</h1>
+      <p className="mt-2 text-sm text-muted">{weekCount} {weekCount === 1 ? "day" : "days"} logged this week. Any amount helps.</p>
+      <div className="mt-6"><RedFlagBanner flags={flags} /></div>
+
+      <section className="card mt-4 space-y-6 p-6" aria-label="Quick log">
+        <Slider id="feeling" label="Overall feeling" min={1} max={5} value={feeling} onChange={setFeeling} hint="1 rough, 5 great" />
+        <Slider id="pain" label="Pain" min={0} max={10} value={pain} onChange={setPain} color={painColor(pain)} hint="0 none, 10 worst" />
+        <Slider id="energy" label="Energy" min={1} max={5} value={energy} onChange={setEnergy} hint="1 drained, 5 energised" />
+        <div role="radiogroup" aria-label="Bleeding" className="flex flex-wrap gap-2">
+          {BLEED.map((b) => (
+            <button key={b} role="radio" aria-checked={bleeding === b} onClick={() => setBleeding(b)}
+              className={`rounded-full border px-4 py-1.5 text-sm capitalize ${bleeding === b ? "border-primary bg-primary text-bg" : "border-line"}`}>{b}</button>
+          ))}
+        </div>
+        <div>
+          <Orb onText={setNote} />
+          <p className="text-center text-sm text-muted">Talk it out, or type below</p>
+          <label className="sr-only" htmlFor="note">Notes</label>
+          <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="cramps again, worse on the left, skipped class..."
+            className="mt-3 w-full rounded-2xl border border-line bg-bg p-4" />
+        </div>
+        <button className="btn" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save log"}</button>
+      </section>
+
+      {todays.length > 0 && (
+        <section className="mt-8 space-y-4" aria-label="Today's entries">
+          <h2 className="text-2xl">Today so far</h2>
+          {todays.map((l) => (
+            <article key={l.id} className="card p-5">
+              <p className="num text-sm text-muted">Pain {l.pain}/10 · Feeling {l.feeling}/5 · Energy {l.energy}/5 · Bleeding {l.bleeding}</p>
+              {l.note && <p className="mt-2 italic">“{l.note}”</p>}
+              <div className="mt-3">
+                {l.pendingAI ? <p className="text-sm text-muted">Saved. Tags will be added when AI is reachable.</p> : <Chips symptoms={l.symptoms} onRemove={(i) => removeChip(l, i)} />}
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
+
+function Slider({ id, label, min, max, value, onChange, color = "var(--primary)", hint }: { id: string; label: string; min: number; max: number; value: number; onChange: (n: number) => void; color?: string; hint: string }) {
+  return (
+    <div>
+      <div className="flex justify-between"><label htmlFor={id} className="font-medium">{label}</label><span className="num" style={{ color }}>{value}</span></div>
+      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => onChange(+e.target.value)} aria-valuetext={`${value} of ${max}`} className="mt-2 w-full" style={{ accentColor: color }} />
+      <p className="text-xs text-muted">{hint}</p>
+    </div>
+  );
+}
