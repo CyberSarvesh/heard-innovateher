@@ -1,30 +1,304 @@
-# Heard
+<div align="center">
 
-Turns everyday symptom notes into a one-page brief for your doctor. Private, local-first. Not a diagnosis tool.
+# Heard<span style="color:#e07a5f">.</span>
 
-## Run
+**Your symptoms are real. Let's make them *heard*.**
+
+Heard turns everyday symptom notes into a clear, one-page brief, so women walk into appointments with evidence and walk out with answers.
+
+*Built for the InnovateHER hackathon (Girls Who Code) · Track: Women's Health & Wellness*
+
+![Next.js](https://img.shields.io/badge/Next.js-15-black) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6) ![Tailwind](https://img.shields.io/badge/Tailwind-3-38bdf8) ![Local first](https://img.shields.io/badge/data-stays%20on%20your%20device-81b29a) ![Not medical advice](https://img.shields.io/badge/not-a%20diagnosis-e07a5f)
+
+</div>
+
+---
+
+## Contents
+
+1. [The problem](#the-problem)
+2. [What Heard does](#what-heard-does)
+3. [Features](#features)
+4. [Safety](#safety)
+5. [Privacy](#privacy)
+6. [How it works](#how-it-works)
+7. [Tech stack](#tech-stack)
+8. [Getting started](#getting-started)
+9. [Project structure](#project-structure)
+10. [Demo data](#demo-data)
+11. [Design system](#design-system)
+12. [Accessibility](#accessibility)
+13. [Current status and known gaps](#current-status-and-known-gaps)
+14. [Roadmap](#roadmap)
+15. [Sources](#sources)
+16. [AI disclosure](#ai-disclosure)
+17. [Disclaimer](#disclaimer)
+
+---
+
+## The problem
+
+Many women struggle to get their symptoms taken seriously. Conditions such as endometriosis, PCOS, PMDD, thyroid disorders and autoimmune diseases can take years to diagnose.
+
+Part of the reason is simple. In a ten-minute appointment, a patient has to recall weeks of scattered symptoms from memory.
+
+| What goes wrong today | What it costs |
+|---|---|
+| Symptoms are remembered vaguely ("tired... sometimes cramps?") | The doctor hears a vague story |
+| Cycle-linked patterns go unnoticed | The pattern that points to a cause is missed |
+| Patients lack the medical words that get attention | Pain is described as "just bad periods" |
+| Patients who are dismissed do not know how to push back politely | They leave without answers |
+| Period trackers track *periods*, and many sell data | The whole picture is never recorded |
+
+## What Heard does
+
+Heard is an **advocacy tool**, not another period tracker. It turns lived experience into doctor-ready evidence.
 
 ```
+Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brief  ->  Words to speak up
+```
+
+**Persona:** Priya, 19, a college student. She has had painful periods since 14 and was told it is normal. She misses classes every month and has a gynecologist appointment in two weeks. This time she wants to be taken seriously.
+
+## Features
+
+### Quick log
+- Overall feeling (1-5), pain (0-10), energy (1-5), bleeding (none, spotting, light, medium, heavy) and a free-text note.
+- The pain slider changes color from sage to honey to terracotta to deep berry as it moves.
+- **Talk it out:** a breathing mic orb that uses the browser's Web Speech API. Rings ripple with your voice volume. Typing always works as a fallback.
+
+### AI symptom extraction
+- Your note becomes tagged symptoms with body area, side, severity and confidence, for example `pelvic pain · left · 7/10`.
+- Tags pop in one by one. Every tag can be removed.
+- If the AI call fails, the log is still saved and tagged later.
+- Without an API key, a simple offline keyword extractor keeps the app working.
+
+### Patterns and insights
+- **Timeline:** daily cards with cycle-day badges and symptom chips. Filter by symptom.
+- **Cycle heatmap:** one row per cycle, one cell per cycle day, colored by pain. Numbers are printed in the cells, so color is never the only signal.
+- **Body map:** a line-art silhouette with glowing hotspots. Brighter means logged more often.
+- **Insight cards:** up to five plain-language sentences, such as "Pelvic pain appeared within 3 days before to 2 days after your period starting in 3 of 3 cycles."
+- **Days affected:** missed school days, missed work days and cancelled plans.
+
+### Doctor visit brief
+- Pick a date range, a reason for the visit, what you have tried and your top concern.
+- Get a one-page brief: reason for visit, key symptoms table, cycle-linked patterns, impact on daily life, treatments tried and suggested questions.
+- Print or **Save as PDF** from the browser, or copy as plain text.
+- Footer on every brief: *"Patient-reported log generated with Heard. Not a diagnosis."*
+
+### Advocate mode
+- 22 respectful, assertive scripts in five groups: feeling dismissed, asking for a test, asking for a referral, pain management and second opinion.
+- Describe what happened and Heard suggests the 2-3 most relevant scripts.
+- Copy any script, or add it to your brief.
+
+### Settings
+Light and dark theme, add a new period start date, **load demo data**, **export all data as JSON**, and **delete everything**.
+
+## Safety
+
+Safety checks are **plain rules in code, not AI**, so they are predictable and testable. See `lib/redFlags.ts`.
+
+| Signal | Example trigger |
+|---|---|
+| Very heavy bleeding | Soaking a pad or tampon every hour |
+| Fainting | "fainted", "passed out" |
+| Sudden severe pain | Pain 9-10 with "sudden" |
+| Pain with fever | Pain 6 or more with "fever" |
+| Possible pregnancy with severe pain | Pain 7 or more with a pregnancy mention |
+| Thoughts of self-harm | A calm banner with a link to [findahelpline.com](https://findahelpline.com) |
+
+When a signal appears, Heard shows a calm banner that recommends urgent medical care or the local emergency number. **Heard never states a diagnosis.** It only says that patterns are worth discussing with a doctor.
+
+## Privacy
+
+- All logs live in your browser (IndexedDB). There is no account and no server database.
+- Only the text of one note is sent to the AI service. Never your name or identity.
+- The AI key stays on the server in an environment variable and is never sent to the browser.
+- You can export or delete everything at any time in Settings.
+
+## How it works
+
+The key design rule: **the AI never invents numbers.**
+
+```
+                 +-----------------------+
+ note text  -->  |  /api/extract (AI)    |  -->  Zod checks the JSON  -->  tags saved in IndexedDB
+                 +-----------------------+            (retry once, else save raw note)
+
+ saved logs -->  lib/insights.ts (code)   -->  facts with exact numbers
+                                                   |
+                                                   v
+                                     /api/phrase-insights (AI)
+                              rewrites the wording only. If any number
+                              changes, the rewrite is thrown away.
+```
+
+- **Extraction** (`app/api/extract`): the prompt forbids diagnosing and inventing symptoms. The reply is validated with Zod.
+- **Insights** (`lib/insights.ts`): symptom frequency, average severity, cycle alignment (symptom present within 3 days before to 2 days after the period start, in at least 60% of cycles), side bias and days affected are all computed in code.
+- **Phrasing** (`app/api/phrase-insights`): the AI only rewords. A guard checks that every number from the original sentence survives. If not, the original sentence is used.
+- **Brief**: built from the computed stats and your answers. No AI is needed to produce it.
+
+## Tech stack
+
+| Area | Choice |
+|---|---|
+| Framework | Next.js 15 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 3 with CSS variable design tokens |
+| Motion | Framer Motion, with `prefers-reduced-motion` respected |
+| Storage | Dexie.js on IndexedDB |
+| AI | Google Gemini (`gemini-2.0-flash` by default), called from server routes |
+| Validation | Zod |
+| Voice | Web Speech API |
+| Icons | Lucide |
+| Charts | Custom SVG (heatmap, body map) |
+
+## Getting started
+
+**Requirements:** Node.js 20 or newer.
+
+```bash
+git clone https://github.com/CyberSarvesh/heard-innovateher.git
+cd heard-innovateher
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Click **Try with demo data** to see Priya's 3 months.
+Open <http://localhost:3000>, then press **Try with demo data**.
 
-## AI key (optional)
+### Optional: real AI extraction
 
-Create `.env.local` with:
+Create a file named `.env.local` in the project root:
 
 ```
-GEMINI_API_KEY=your-key
+GEMINI_API_KEY=your-key-here
+# GEMINI_MODEL=gemini-2.0-flash
 ```
 
-Without a key, a simple offline keyword extractor is used so the app still works.
+Get a free key from [Google AI Studio](https://aistudio.google.com/). Never commit `.env.local`. It is already in `.gitignore`.
 
-## Notes
+Without a key, Heard uses its offline keyword extractor, and insight sentences stay in their plain computed form.
 
-- Data lives in the browser (IndexedDB). Nothing is stored on a server.
-- Red-flag safety checks are plain rules in `lib/redFlags.ts`, not AI.
-- Insight numbers are computed in `lib/insights.ts`. AI only rephrases them, and any rewrite that changes a number is thrown away.
-- The brief exports with Print, then Save as PDF.
-- Sources on diagnostic delay: add 1-2 real citations here before submitting.
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build and type check |
+| `npm start` | Run the production build |
+
+### Browser notes
+Voice input needs a browser with the Web Speech API (Chrome and Edge work best). Other browsers can still type notes.
+
+## Project structure
+
+```
+app/
+  page.tsx                  Landing page
+  layout.tsx                Fonts and root layout
+  globals.css               Design tokens, paper grain, motion, print styles
+  app/                      The app (tab bar on mobile, sidebar on desktop)
+    page.tsx                Today: quick log, orb, today's chips
+    timeline/               Timeline
+    insights/               Insight cards, heatmap, body map, top symptoms
+    brief/                  Brief wizard and live preview
+    advocate/               Script library
+    settings/               Theme, cycles, demo, export, delete
+  api/
+    extract/                AI symptom extraction
+    phrase-insights/        AI rewording of computed facts
+components/                 Shell, Onboarding, Orb, Chips, Heatmap, BodyMap, RedFlagBanner
+lib/
+  types.ts                  Log, Symptom, Cycle
+  db.ts                     Dexie database, export, delete
+  redFlags.ts               Rule-based safety checks
+  insights.ts               Deterministic stats and facts
+  extract.ts                Prompt, Zod schema, offline fallback
+  scripts.ts                Advocate scripts and ranking
+  demoData.ts               Priya's 3 months
+```
+
+## Demo data
+
+**Settings -> Load demo data** adds about 70 logs over three 29-day cycles for Priya:
+
+- Pelvic pain 7-9/10, worse on the left, around the start of every period.
+- Fatigue and bloating rising before each period.
+- Lower back pain alongside pelvic pain.
+- Pain during exercise twice.
+- Four missed school days.
+- Realistic student notes, such as "skipped chem lab, couldn't stand up straight".
+
+The data is generated in code. It is fake and for demonstration only.
+
+## Design system
+
+The look is **warm editorial calm**: a well-made journal, not a hospital or a generic dashboard.
+
+| Token | Light | Dark |
+|---|---|---|
+| Background | `#FBF7F2` cream | `#16121A` |
+| Ink | `#2A1F2D` plum-black | `#F4EDE6` |
+| Primary | `#7A3E65` mulberry | `#C98BB4` |
+| Accent | `#E07A5F` terracotta | `#F09A80` |
+| Calm | `#81B29A` sage | `#93C5AC` |
+| Sun | `#F2CC8F` honey | `#E8C07D` |
+
+Fonts: Fraunces for headings, Inter for text, Geist Mono for numbers. Cards have 20px corners, buttons and chips are pills, and the background has a faint paper grain.
+
+## Accessibility
+
+- Full keyboard navigation with visible focus rings.
+- Labels on sliders and the mic orb, and `aria-live` style alerts for safety banners.
+- Color is never the only signal: the heatmap prints numbers and the body map has text descriptions.
+- Animations stop when the system asks for reduced motion.
+- A formal audit (Lighthouse and a screen-reader pass) has **not** been done yet.
+
+## Current status and known gaps
+
+Honest list of what is and is not done:
+
+- [x] Logging, voice, AI tags with editable chips
+- [x] Timeline, heatmap, body map, insight cards
+- [x] Brief with print and Save as PDF
+- [x] Advocate mode, settings, demo data, onboarding, landing page
+- [x] Rule-based safety checks
+- [ ] Not yet tested in a browser on phones, tablets and large screens
+- [ ] No automated tests yet
+- [ ] The PDF comes from the browser's print dialog, not a generated file
+- [ ] Advocate scripts are ranked by keywords, not by AI
+- [ ] Safety rules are keyword based and will miss unusual wording
+- [ ] Scripts have not been reviewed by a clinician
+- [ ] Not deployed yet, and no screenshots in this README yet
+
+## Roadmap
+
+- Deploy to Vercel, add screenshots and a short demo GIF
+- Tests for red flags and insight calculations
+- Real PDF export
+- Install as an app with offline support
+- Hindi and Spanish
+- Appointment reminder
+- Clinician-reviewed script library
+- Optional encrypted sync
+
+## Sources
+
+Add 1-2 credible sources here before submitting, for example the WHO or NHS pages on endometriosis, or a peer-reviewed study on diagnostic delay and on gender gaps in pain treatment. Statistics are not quoted in this README until a source is added.
+
+## AI disclosure
+
+- **Coding agent:** Kiro, used to write the app code from a spec drafted with Claude.
+- **LLM API:** Google Gemini, used at runtime for symptom extraction and sentence rewording.
+- **Generated assets:** none. Illustrations are hand-written SVG.
+
+## Disclaimer
+
+Heard organises what you tell it. It is not a medical device. It does not diagnose, treat or replace a doctor. In an emergency, call your local emergency number.
+
+---
+
+<div align="center">
+
+*Heard. Because your symptoms are real.*
+
+</div>
