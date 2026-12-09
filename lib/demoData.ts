@@ -83,7 +83,9 @@ export function buildDemoData(): { logs: Log[]; cycles: Cycle[] } {
   }
   // Guarantee exactly 4 missed school days: pick the 4 worst-pain days spread across cycles.
   logs.forEach((l) => (l.impact = { ...l.impact, missedSchool: false }));
-  const worst = [...logs].filter((l) => l.pain >= 8).filter((_, idx) => idx % 3 === 0).slice(0, 4);
+  const bad = logs.filter((l) => l.pain >= 8);
+  const step = Math.max(1, Math.floor(bad.length / 4));
+  const worst = [0, 1, 2, 3].map((k) => bad[Math.min(bad.length - 1, k * step)]);
   worst.forEach((l) => (l.impact = { missedSchool: true }));
   return { logs, cycles };
 }
