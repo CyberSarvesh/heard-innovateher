@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mic, LineChart, FileText, Lock } from "lucide-react";
+import DismissedStrip from "@/components/DismissedStrip";
 
 const features = [
   { icon: Mic, t: "Just talk", d: "Say it the way you would to a friend. Heard turns it into tagged symptoms you can edit." },
@@ -30,7 +31,8 @@ export default function Landing() {
           </div>
         </div>
       </section>
-      <section className="relative mt-20 grid gap-4 md:grid-cols-3">
+      <DismissedStrip />
+      <section className="relative mt-12 grid gap-4 md:grid-cols-3">
         {features.map(({ icon: I, t, d }) => (
           <div key={t} className="card p-6"><I className="text-primary" strokeWidth={1.5} /><h2 className="mt-3 text-xl">{t}</h2><p className="mt-1 text-muted">{d}</p></div>
         ))}
