@@ -17,9 +17,12 @@ const has = (t: string, re: RegExp) => re.test(t);
 export function checkRedFlags({ note = "", pain, bleeding }: RedFlagInput): string[] {
   const t = note.toLowerCase();
   const flags: string[] = [];
+  const hourly = /(every|each)\s+(hour|1\s*hour|hr)|hourly|(1|one|2|two)\+?\s*hours?/;
+  const bleedWord = /\b(pad|pads|tampon|tampons|bleed(ing)?|period|flow|blood)\b/;
   if (
-    has(t, /(every|each)\s+(hour|1\s*hour|hr)|soak(ed|ing)?\s+(through\s+)?(a\s+)?(pad|tampon)|2\+?\s*hours?.*(pad|tampon)/) ||
-    (bleeding === "heavy" && has(t, /soak|every hour|flood/))
+    has(t, /soak(ed|ing)?\s+(through\s+)?(a\s+|my\s+)?(pad|tampon)/) ||
+    (has(t, hourly) && has(t, bleedWord)) ||
+    (bleeding === "heavy" && has(t, /soak|flood|clots/))
   ) flags.push("heavy_bleeding");
   if (has(t, /\b(faint(ed|ing)?|passed out|blacked out)\b/)) flags.push("fainting");
   if (pain >= 9 && has(t, /\bsudden(ly)?\b/)) flags.push("sudden_severe_pain");
