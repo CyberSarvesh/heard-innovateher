@@ -7,6 +7,8 @@ import type { Bleeding, Log, Symptom } from "@/lib/types";
 import Orb from "@/components/Orb";
 import MagicMoment from "@/components/MagicMoment";
 import RedFlagBanner from "@/components/RedFlagBanner";
+import CycleRing from "@/components/CycleRing";
+import { cycleInfo } from "@/lib/cycle";
 
 const painColor = (p: number) => {
   const stops = ["#81b29a", "#f2cc8f", "#e07a5f", "#9e2a4f"];
@@ -28,6 +30,8 @@ export default function Today() {
   const [flags, setFlags] = useState<string[]>([]);
   const today = todayISO();
   const todays = useLiveQuery(() => db.logs.where("date").equals(today).toArray(), [today]) ?? [];
+  const cycles = useLiveQuery(() => db.cycles.toArray(), []) ?? [];
+  const info = cycleInfo(cycles, today);
   const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
   const weekCount = useLiveQuery(async () => new Set((await db.logs.where("date").aboveOrEqual(weekAgo).toArray()).map((l) => l.date)).size, [weekAgo]) ?? 0;
 
@@ -66,6 +70,7 @@ export default function Today() {
       <h1 className="mt-1 text-4xl md:text-5xl">{greeting()}. How are you <em className="text-primary">today</em>?</h1>
       <p className="mt-2 text-sm text-muted">{weekCount} {weekCount === 1 ? "day" : "days"} logged this week. Any amount helps.</p>
       <div className="mt-6"><RedFlagBanner flags={flags} /></div>
+      {info && <div className="mt-4"><CycleRing info={info} /></div>}
 
       <section className="card mt-4 space-y-6 p-6" aria-label="Quick log">
         <Slider id="feeling" label="Overall feeling" min={1} max={5} value={feeling} onChange={setFeeling} hint="1 rough, 5 great" />
