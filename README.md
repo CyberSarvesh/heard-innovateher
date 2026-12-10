@@ -79,11 +79,13 @@ Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brie
 - **Body map:** a line-art silhouette with glowing hotspots. Brighter means logged more often.
 - **Insight cards:** up to five plain-language sentences, such as "Pelvic pain appeared within 3 days before to 2 days after your period starting in 3 of 3 cycles."
 - **Days affected:** missed school days, missed work days and cancelled plans.
+- **Report card:** high-pain days, good days, average and worst pain, and a 30-day trend.
+- **Cycle ring** and a gentle weekly **flower streak** on Today. A missed day never shows a zero.
 
 ### Doctor visit brief
 - Pick a date range, a reason for the visit, what you have tried and your top concern.
 - Get a one-page brief: reason for visit, key symptoms table, cycle-linked patterns, impact on daily life, treatments tried and suggested questions.
-- Print or **Save as PDF** from the browser, or copy as plain text.
+- A 4-step wizard with a live preview. **Download a real PDF**, print it, or copy it as text.
 - Footer on every brief: *"Patient-reported log generated with Heard. Not a diagnosis."*
 
 ### Advocate mode
@@ -185,6 +187,7 @@ Without a key, Heard uses its offline keyword extractor, and insight sentences s
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build and type check |
 | `npm start` | Run the production build |
+| `npm test` | Run the automated tests |
 
 ### Browser notes
 Voice input needs a browser with the Web Speech API (Chrome and Edge work best). Other browsers can still type notes.
@@ -263,8 +266,8 @@ Honest list of what is and is not done:
 - [x] Advocate mode, settings, demo data, onboarding, landing page
 - [x] Rule-based safety checks
 - [ ] Not yet tested in a browser on phones, tablets and large screens
-- [ ] No automated tests yet
-- [ ] The PDF comes from the browser's print dialog, not a generated file
+- [x] 56 automated tests (`npm test`): safety rules with "must not catch" cases, insights, cycle, stats, brief, PDF
+- [x] Real PDF download (react-pdf). Print and copy still work too
 - [ ] Advocate scripts are ranked by keywords, not by AI
 - [ ] Safety rules are keyword based and will miss unusual wording
 - [ ] Scripts have not been reviewed by a clinician
@@ -274,7 +277,6 @@ Honest list of what is and is not done:
 
 - Deploy to Vercel, add screenshots and a short demo GIF
 - Tests for red flags and insight calculations
-- Real PDF export
 - Install as an app with offline support
 - Hindi and Spanish
 - Appointment reminder
