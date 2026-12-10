@@ -39,7 +39,7 @@ export default function BodyMap({ logs }: { logs: Log[] }) {
       <div className="mb-3 flex justify-center gap-2" role="group" aria-label="Body view">
         {(["front", "back"] as View[]).map((v) => (
           <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
-            className={`rounded-full border px-4 py-1 text-sm capitalize ${view === v ? "border-primary bg-primary text-bg" : "border-line"}`}>{v}</button>
+            className={`rounded-full border min-h-[40px] px-5 py-1 text-sm capitalize ${view === v ? "border-primary bg-primary text-bg" : "border-line"}`}>{v}</button>
         ))}
       </div>
       <svg viewBox="-110 0 450 420" className="mx-auto w-full max-w-[460px]" role="img"
