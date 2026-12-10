@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mic, LineChart, FileText, Lock } from "lucide-react";
 import DismissedStrip from "@/components/DismissedStrip";
+import WhyItMatters from "@/components/WhyItMatters";
 
 const features = [
   { icon: Mic, t: "Just talk", d: "Say it the way you would to a friend. Heard turns it into tagged symptoms you can edit." },
@@ -37,6 +38,7 @@ export default function Landing() {
           <div key={t} className="card p-6"><I className="text-primary" strokeWidth={1.5} /><h2 className="mt-3 text-xl">{t}</h2><p className="mt-1 text-muted">{d}</p></div>
         ))}
       </section>
+      <WhyItMatters />
       <section className="relative card mt-12 flex items-start gap-4 p-6"><Lock className="mt-1 shrink-0 text-primary" strokeWidth={1.5} />
         <p><strong className="font-display text-xl">Private by design.</strong> <span className="text-muted">Your logs stay on your device. No account. Export or delete everything any time. Heard does not diagnose.</span></p></section>
     </main>
