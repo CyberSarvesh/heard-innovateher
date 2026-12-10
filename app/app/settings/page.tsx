@@ -11,7 +11,11 @@ export default function Settings() {
   const [start, setStart] = useState("");
   const setT = (t: string) => { setTheme(t); localStorage.setItem("heard.theme", t); document.documentElement.dataset.theme = t; };
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("demo") === "1") loadDemoData().then(() => { setMsg("Demo data loaded."); location.replace("/app/insights"); });
+    if (new URLSearchParams(location.search).get("demo") === "1") loadDemoData().then(() => {
+      setMsg("Demo data loaded.");
+      if (new URLSearchParams(location.search).get("tour") === "1") { localStorage.setItem("heard.tour", "0"); location.replace("/app"); }
+      else location.replace("/app/insights");
+    });
   }, []);
   const row = "card flex flex-wrap items-center justify-between gap-3 p-5";
   return (

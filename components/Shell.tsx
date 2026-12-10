@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Sun, CalendarDays, Sparkles, FileText, MoreHorizontal, MessageSquareHeart } from "lucide-react";
 import { useEffect, useState } from "react";
 import Onboarding from "./Onboarding";
+import Tour from "./Tour";
 
 const tabs = [
   { href: "/app", label: "Today", icon: Sun },
@@ -45,6 +46,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         className="mx-auto max-w-4xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
         {children}
       </motion.main>
+      <Tour />
     </div>
   );
 }

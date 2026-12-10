@@ -21,6 +21,7 @@ export default function Landing() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link className="btn" href="/app">Start logging, no account needed</Link>
             <Link className="btn btn-ghost" href="/app/settings?demo=1">Try with demo data</Link>
+            <Link className="btn btn-ghost" href="/app/settings?demo=1&tour=1">Take the 60-second tour</Link>
           </div>
         </div>
         <div aria-hidden className="card rotate-3 bg-white p-6 text-[#2a1f2d]" style={{ background: "#fff", color: "#2a1f2d" }}>
