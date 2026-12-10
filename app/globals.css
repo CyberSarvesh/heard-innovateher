@@ -34,3 +34,10 @@ body::before { /* paper grain */
 @keyframes ripple { from { transform: scale(1); opacity: .5 } to { transform: scale(2.2); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { nav, .no-print { display: none !important; } body::before { display: none; } }
+
+/* Sliders: a filled track and a coloured thumb that look the same in every browser and theme. */
+.heard-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; background: linear-gradient(to right, var(--fill) var(--pct), var(--line) var(--pct)); cursor: pointer; }
+.heard-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--fill); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(42,31,45,.35); }
+.heard-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--fill); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(42,31,45,.35); }
+.heard-range::-moz-range-track { background: transparent; }
+body[data-tour="on"] main { padding-bottom: 16rem !important; }

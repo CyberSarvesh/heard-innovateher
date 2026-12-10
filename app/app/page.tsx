@@ -119,7 +119,7 @@ function Slider({ id, label, min, max, value, onChange, color = "var(--primary)"
   return (
     <div>
       <div className="flex justify-between"><label htmlFor={id} className="font-medium">{label}</label><span className="num" style={{ color }}>{value}</span></div>
-      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => onChange(+e.target.value)} aria-valuetext={`${value} of ${max}`} className="mt-2 w-full" style={{ accentColor: color }} />
+      <input id={id} type="range" min={min} max={max} value={value} onChange={(e) => onChange(+e.target.value)} aria-valuetext={`${value} of ${max}`} className="heard-range mt-3 w-full" style={{ ["--fill" as string]: color, ["--pct" as string]: `${((value - min) / (max - min)) * 100}%` }} />
       <p className="text-xs text-muted">{hint}</p>
     </div>
   );
