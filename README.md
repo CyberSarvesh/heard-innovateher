@@ -92,6 +92,10 @@ Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brie
 - 22 respectful, assertive scripts in five groups: feeling dismissed, asking for a test, asking for a referral, pain management and second opinion.
 - Describe what happened and Heard suggests the 2-3 most relevant scripts.
 - Copy any script, or add it to your brief.
+- **Practice mode:** rehearse with a pretend doctor in 3 situations ("it's normal", "it's stress", the rushed visit). Each reply is explained, and you get a score and your strong lines to copy.
+
+### Appointment mode
+A big-type summary of your top symptoms, pattern, impact and three questions, made to show on your phone across the desk. Opens from the Brief page.
 
 ### Settings
 Light and dark theme, add a new period start date, **load demo data**, **export all data as JSON**, and **delete everything**.
@@ -285,7 +289,12 @@ Honest list of what is and is not done:
 
 ## Sources
 
-Add 1-2 credible sources here before submitting, for example the WHO or NHS pages on endometriosis, or a peer-reviewed study on diagnostic delay and on gender gaps in pain treatment. Statistics are not quoted in this README until a source is added.
+These are the sources behind the numbers on the landing page. Numbers are not used without one.
+
+1. World Health Organization. [Endometriosis fact sheet](https://www.who.int/news-room/fact-sheets/detail/endometriosis). About 1 in 10 women of reproductive age are estimated to be affected, and long diagnostic delays are common.
+2. Nnoaham KE et al. *Fertility and Sterility*, 2011, a multi-country study reporting a mean delay of 6.7 years from first symptoms to surgical diagnosis. Quoted in the [2011 World Congress of Endometriosis workshop report](https://pubmed.ncbi.nlm.nih.gov/23427182/).
+3. Hoffmann DE, Tarzian AJ. [The girl who cried pain: a bias against women in the treatment of pain](https://digitalcommons.law.umaryland.edu/fac_pubs/145/). *Journal of Law, Medicine and Ethics*, 2001;29(1):13-27.
+4. De Corte P et al. [Time to diagnose endometriosis: a systematic literature review](https://pmc.ncbi.nlm.nih.gov/articles/PMC11625652). *BJOG*, 2024. Background on how long diagnosis takes in different regions.
 
 ## AI disclosure
 
