@@ -28,7 +28,7 @@ export default function Brief() {
   const saved: string[] = JSON.parse(localStorage.getItem("heard.savedScripts") ?? "[]");
   const b = buildBrief(logs, cycles, a, saved);
   const set = (k: keyof Answers, v: string) => setA({ ...a, [k]: v });
-  const field = "mt-2 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-lg";
+  const field = "mt-2 w-full min-w-0 rounded-2xl border border-line bg-surface px-3 py-2.5 text-base";
   const last = step === STEPS.length - 1;
 
   const pdf = async () => {
@@ -54,8 +54,8 @@ export default function Brief() {
               <p className="text-sm text-muted">{STEPS[step].sub}</p>
               {step === 0 && (
                 <div className="mt-3 flex gap-3">
-                  <label className="flex-1 text-sm">From<input type="date" value={a.from} onChange={(e) => set("from", e.target.value)} className={field} /></label>
-                  <label className="flex-1 text-sm">To<input type="date" value={a.to} onChange={(e) => set("to", e.target.value)} className={field} /></label>
+                  <label className="min-w-0 flex-1 text-sm">From<input type="date" value={a.from} onChange={(e) => set("from", e.target.value)} className={field} /></label>
+                  <label className="min-w-0 flex-1 text-sm">To<input type="date" value={a.to} onChange={(e) => set("to", e.target.value)} className={field} /></label>
                 </div>
               )}
               {step === 1 && <><label className="sr-only" htmlFor="reason">Reason for visit</label><textarea id="reason" rows={3} value={a.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Painful periods for five years" className={field} /></>}
