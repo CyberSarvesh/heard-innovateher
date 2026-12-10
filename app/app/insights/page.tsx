@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { computeFacts, symptomStats, daysAffected, type Fact } from "@/lib/insights";
 import Heatmap from "@/components/Heatmap";
 import BodyMap from "@/components/BodyMap";
+import ReportCard from "@/components/ReportCard";
+import { reportCard } from "@/lib/stats";
 
 export default function Insights() {
   const logs = useLiveQuery(() => db.logs.toArray(), []);
@@ -30,6 +32,7 @@ export default function Insights() {
   return (
     <div className="space-y-10">
       <h1 className="text-4xl">What your logs show</h1>
+      <ReportCard cards={reportCard(logs)} />
       <section aria-label="Pattern insights" className="grid gap-4 md:grid-cols-2">
         {shown.map((f) => (
           <article key={f.id} className="card p-6">
