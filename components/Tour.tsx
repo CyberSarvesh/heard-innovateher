@@ -29,6 +29,12 @@ export default function Tour() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
+  // While the tour is open, leave room under the page so the card never hides a button.
+  useEffect(() => {
+    document.body.dataset.tour = step === null ? "" : "on";
+    return () => { document.body.dataset.tour = ""; };
+  }, [step]);
+
   if (step === null) return null;
   const s = TOUR[step], last = step === TOUR.length - 1;
   return (
