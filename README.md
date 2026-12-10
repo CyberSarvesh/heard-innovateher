@@ -94,6 +94,10 @@ Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brie
 - Copy any script, or add it to your brief.
 - **Practice mode:** rehearse with a pretend doctor in 3 situations ("it's normal", "it's stress", the rushed visit). Each reply is explained, and you get a score and your strong lines to copy.
 
+### Guided tour and day details
+- **60-second tour** from the landing page: loads the demo data and walks through six screens with a small card. Press Esc to leave.
+- **Day details:** tap or press Enter on any heatmap square to open that day's note, tags and numbers.
+
 ### Appointment mode
 A big-type summary of your top symptoms, pattern, impact and three questions, made to show on your phone across the desk. Opens from the Brief page.
 
@@ -254,7 +258,8 @@ Fonts: Fraunces for headings, Inter for text, Geist Mono for numbers. Cards have
 
 ## Accessibility
 
-- Full keyboard navigation with visible focus rings.
+- Full keyboard navigation with visible focus rings. Heatmap squares and the day sheet work with the keyboard (Enter to open, Esc to close).
+- Colour contrast is tested in code for both light and dark themes (`tests/contrast.test.ts`).
 - Labels on sliders and the mic orb, and `aria-live` style alerts for safety banners.
 - Color is never the only signal: the heatmap prints numbers and the body map has text descriptions.
 - Animations stop when the system asks for reduced motion.
