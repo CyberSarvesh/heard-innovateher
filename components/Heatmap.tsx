@@ -13,7 +13,7 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
   return (
     <figure>
       <div className="overflow-x-auto">
-        <svg role="img" aria-label="Cycle heatmap: pain by cycle day" width={COLS * (S + G) + 60} height={sorted.length * (S + G) + 30}>
+        <svg role="img" aria-label="Cycle heatmap: pain by cycle day" viewBox={`0 0 ${COLS * (S + G) + 64} ${sorted.length * (S + G) + 30}`} className="w-full min-w-[520px]">
           {[1, 7, 14, 21, 28].map((d) => <text key={d} x={60 + (d - 1) * (S + G) + S / 2} y={12} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{d}</text>)}
           {sorted.map((c, r) => {
             const s = t(c.startDate);
