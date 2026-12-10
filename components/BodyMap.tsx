@@ -42,7 +42,7 @@ export default function BodyMap({ logs }: { logs: Log[] }) {
             className={`rounded-full border px-4 py-1 text-sm capitalize ${view === v ? "border-primary bg-primary text-bg" : "border-line"}`}>{v}</button>
         ))}
       </div>
-      <svg viewBox="-80 0 360 420" className="mx-auto w-full max-w-[380px]" role="img"
+      <svg viewBox="-110 0 450 420" className="mx-auto w-full max-w-[460px]" role="img"
         aria-label={`Body map, ${view} view. ${shown.slice(0, 4).map((s) => `${NAME[s.area]}${s.side ? " " + s.side : ""}, ${s.n} entries`).join("; ") || "no entries yet"}`}>
         <defs>
           <radialGradient id="glow"><stop offset="0" stopColor="#e07a5f" stopOpacity=".95" /><stop offset="0.5" stopColor="#e07a5f" stopOpacity=".45" /><stop offset="1" stopColor="#e07a5f" stopOpacity="0" /></radialGradient>
@@ -75,8 +75,8 @@ export default function BodyMap({ logs }: { logs: Log[] }) {
             <g key={s.key + "l"}>
               <line x1={x} y1={y} x2={right ? lx - 4 : lx + 4} y2={ly} stroke="var(--accent)" strokeWidth="1" opacity=".7" />
               <circle cx={x} cy={y} r="2.5" fill="var(--accent)" />
-              <text x={right ? lx : lx} y={ly - 2} textAnchor={right ? "start" : "end"} fontSize="11" fontWeight="600" fill="var(--ink)">{text}</text>
-              <text x={lx} y={ly + 10} textAnchor={right ? "start" : "end"} fontSize="10" fill="var(--ink-muted)" className="num">{s.n} days · avg {s.sev}/10</text>
+              <text x={right ? lx : lx} y={ly - 2} textAnchor={right ? "start" : "end"} fontSize="13" fontWeight="600" fill="var(--ink)">{text}</text>
+              <text x={lx} y={ly + 10} textAnchor={right ? "start" : "end"} fontSize="11.5" fill="var(--ink-muted)" className="num">{s.n} {s.n === 1 ? "day" : "days"} · avg {s.sev}/10</text>
             </g>
           );
         })}
@@ -88,7 +88,7 @@ export default function BodyMap({ logs }: { logs: Log[] }) {
       <ul className="mt-4 space-y-2" aria-label="Areas ranked">
         {spots.filter((s) => s.area !== "mind").slice(0, 5).map((s) => (
           <li key={s.key} className="text-sm">
-            <div className="flex justify-between"><span>{NAME[s.area]}{s.side ? ` (${s.side})` : ""}</span><span className="num text-muted">{s.n} days</span></div>
+            <div className="flex justify-between"><span>{NAME[s.area]}{s.side ? ` (${s.side})` : ""}</span><span className="num text-muted">{s.n} {s.n === 1 ? "day" : "days"}</span></div>
             <div className="mt-1 h-1.5 rounded-full bg-line"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${(s.n / max) * 100}%` }} /></div>
           </li>
         ))}

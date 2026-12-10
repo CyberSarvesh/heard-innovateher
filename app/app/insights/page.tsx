@@ -50,7 +50,7 @@ export default function Insights() {
         <div className="space-y-6">
           <div><h2 className="mb-3 text-2xl">Top symptoms</h2>
             <ul className="card space-y-3 p-5">{stats.map((s) => (
-              <li key={s.name}><div className="flex justify-between text-sm"><span>{s.name}</span><span className="num text-muted">{s.days} days · avg {s.avgSeverity}</span></div>
+              <li key={s.name}><div className="flex justify-between text-sm"><span>{s.name}</span><span className="num text-muted">{s.days} {s.days === 1 ? "day" : "days"} · avg {s.avgSeverity}</span></div>
                 <div className="mt-1 h-2 rounded-full bg-line"><div className="h-2 rounded-full bg-accent" style={{ width: `${(s.days / max) * 100}%` }} /></div></li>))}</ul></div>
           <div className="card p-5"><p className="text-sm text-muted">Days affected</p>
             <p className="num mt-1 text-3xl">{d.school + d.work}</p><p className="text-sm text-muted">{d.school} school · {d.work} work · {d.cancelled} cancelled plans</p></div>
