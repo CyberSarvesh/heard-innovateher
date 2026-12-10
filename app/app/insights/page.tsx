@@ -7,11 +7,14 @@ import { computeFacts, symptomStats, daysAffected, type Fact } from "@/lib/insig
 import Heatmap from "@/components/Heatmap";
 import BodyMap from "@/components/BodyMap";
 import ReportCard from "@/components/ReportCard";
+import DaySheet from "@/components/DaySheet";
+import { dayDetail } from "@/lib/day";
 import { reportCard } from "@/lib/stats";
 
 export default function Insights() {
   const logs = useLiveQuery(() => db.logs.toArray(), []);
   const cycles = useLiveQuery(() => db.cycles.toArray(), []);
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const [phrased, setPhrased] = useState<Fact[] | null>(null);
   const facts = logs && cycles ? computeFacts(logs, cycles) : [];
   const key = facts.map((f) => f.text).join("|");
@@ -41,7 +44,7 @@ export default function Insights() {
           </article>
         ))}
       </section>
-      <section><h2 className="mb-3 text-2xl">Cycle heatmap</h2><div className="card p-5">{cycles.length ? <Heatmap logs={logs} cycles={cycles} /> : <p className="text-muted">Add a cycle start date in Settings to see this.</p>}</div></section>
+      <section><h2 className="mb-3 text-2xl">Cycle heatmap</h2><div className="card p-5">{cycles.length ? <><Heatmap logs={logs} cycles={cycles} onSelect={setOpenDay} /><p className="mt-2 text-xs text-muted">Tap or press Enter on a square to see that day.</p></> : <p className="text-muted">Add a cycle start date in Settings to see this.</p>}</div></section>
       <section className="grid gap-6 md:grid-cols-2">
         <div><h2 className="mb-3 text-2xl">Body map</h2><div className="card p-5"><BodyMap logs={logs} /></div></div>
         <div className="space-y-6">
@@ -53,6 +56,7 @@ export default function Insights() {
             <p className="num mt-1 text-3xl">{d.school + d.work}</p><p className="text-sm text-muted">{d.school} school · {d.work} work · {d.cancelled} cancelled plans</p></div>
         </div>
       </section>
+      {openDay && <DaySheet d={dayDetail(logs, cycles, openDay)} onClose={() => setOpenDay(null)} />}
     </div>
   );
 }
