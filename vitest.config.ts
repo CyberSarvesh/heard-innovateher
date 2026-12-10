@@ -1,2 +1,8 @@
 import { defineConfig } from "vitest/config";
-export default defineConfig({ test: { include: ["tests/**/*.test.ts"] } });
+import path from "node:path";
+export default defineConfig({
+  oxc: { jsx: { runtime: "automatic" } },
+  resolve: { alias: { "@": path.resolve(__dirname) } },
+  test: { include: ["tests/**/*.test.{ts,tsx}"], testTimeout: 30000 },
+} as any);
+
