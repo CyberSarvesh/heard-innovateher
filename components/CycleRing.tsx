@@ -19,7 +19,7 @@ export default function CycleRing({ info }: { info: CycleInfo }) {
       </svg>
       <div>
         <p className="font-display text-2xl capitalize">{info.phase}</p>
-        <p className="text-sm text-muted">{info.daysToNext > 0 ? `Next period in about ${info.daysToNext} days` : "Your period may be due"}{info.estimated ? " (a guess from a 28-day cycle)" : ""}.</p>
+        <p className="text-sm text-muted">{info.daysToNext > 1 ? `Next period in about ${info.daysToNext} days` : info.daysToNext === 1 ? "Next period may start tomorrow" : "Your period may be due"}{info.estimated ? " (a guess from a 28-day cycle)" : ""}.</p>
         <p className="mt-1 text-xs text-muted">An estimate to help you notice patterns. Not medical advice.</p>
       </div>
     </div>
