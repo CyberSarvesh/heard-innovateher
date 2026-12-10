@@ -9,6 +9,8 @@ import MagicMoment from "@/components/MagicMoment";
 import RedFlagBanner from "@/components/RedFlagBanner";
 import CycleRing from "@/components/CycleRing";
 import { cycleInfo } from "@/lib/cycle";
+import StreakBadge from "@/components/StreakBadge";
+import { streak } from "@/lib/stats";
 
 const painColor = (p: number) => {
   const stops = ["#81b29a", "#f2cc8f", "#e07a5f", "#9e2a4f"];
@@ -32,6 +34,8 @@ export default function Today() {
   const todays = useLiveQuery(() => db.logs.where("date").equals(today).toArray(), [today]) ?? [];
   const cycles = useLiveQuery(() => db.cycles.toArray(), []) ?? [];
   const info = cycleInfo(cycles, today);
+  const allLogs = useLiveQuery(() => db.logs.toArray(), []) ?? [];
+  const st = streak(allLogs, today);
   const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
   const weekCount = useLiveQuery(async () => new Set((await db.logs.where("date").aboveOrEqual(weekAgo).toArray()).map((l) => l.date)).size, [weekAgo]) ?? 0;
 
@@ -68,7 +72,7 @@ export default function Today() {
       <div className="blob -right-10 -top-10 h-72 w-72 bg-primary" />
       <p className="text-muted">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
       <h1 className="mt-1 text-4xl md:text-5xl">{greeting()}. How are you <em className="text-primary">today</em>?</h1>
-      <p className="mt-2 text-sm text-muted">{weekCount} {weekCount === 1 ? "day" : "days"} logged this week. Any amount helps.</p>
+      <StreakBadge run={st.run} thisWeek={st.thisWeek} good={st.goodThisMonth} />
       <div className="mt-6"><RedFlagBanner flags={flags} /></div>
       {info && <div className="mt-4"><CycleRing info={info} /></div>}
 
