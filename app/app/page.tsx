@@ -80,11 +80,14 @@ export default function Today() {
         <Slider id="feeling" label="Overall feeling" min={1} max={5} value={feeling} onChange={setFeeling} hint="1 rough, 5 great" />
         <Slider id="pain" label="Pain" min={0} max={10} value={pain} onChange={setPain} color={painColor(pain)} hint="0 none, 10 worst" />
         <Slider id="energy" label="Energy" min={1} max={5} value={energy} onChange={setEnergy} hint="1 drained, 5 energised" />
-        <div role="radiogroup" aria-label="Bleeding" className="flex flex-wrap gap-2">
-          {BLEED.map((b) => (
-            <button key={b} role="radio" aria-checked={bleeding === b} onClick={() => setBleeding(b)}
-              className={`rounded-full border px-4 py-1.5 text-sm capitalize ${bleeding === b ? "border-primary bg-primary text-bg" : "border-line"}`}>{b}</button>
-          ))}
+        <div>
+          <p id="flow-label" className="font-medium">Flow today</p>
+          <div role="radiogroup" aria-labelledby="flow-label" className="mt-3 flex flex-wrap gap-2">
+            {BLEED.map((b) => (
+              <button key={b} role="radio" aria-checked={bleeding === b} onClick={() => setBleeding(b)}
+                className={`rounded-full border px-4 py-1.5 text-sm capitalize ${bleeding === b ? "border-primary bg-primary text-bg" : "border-line"}`}>{b}</button>
+            ))}
+          </div>
         </div>
         <div>
           <Orb onText={setNote} />
