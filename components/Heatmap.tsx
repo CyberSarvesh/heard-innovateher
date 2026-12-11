@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Log, Cycle } from "@/lib/types";
 import { averageLength, phaseForDay, type Phase } from "@/lib/cycle";
@@ -23,6 +24,10 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
   const { length } = averageLength(cycles);
   const today = todayISO();
   const sum = heatSummary(logs, cycles);
+  const [peek, setPeek] = useState<string | null>(null);
+  const peekLogs = peek ? logs.filter((l) => l.date === peek) : [];
+  const peekNames = [...new Set(peekLogs.flatMap((l) => l.symptoms.map((s) => s.name)))].slice(0, 4);
+  const peekPain = peekLogs.length ? Math.max(...peekLogs.map((l) => l.pain)) : null;
   const maxByDate = new Map<string, number>();
   for (const l of logs) maxByDate.set(l.date, Math.max(maxByDate.get(l.date) ?? -1, l.pain));
   // Phase strip: runs of days with the same phase, so labels sit once above the squares.
@@ -41,7 +46,7 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
         </p>
       )}
       <div className="overflow-x-auto pb-2">
-        <div className="min-w-[640px]" role="group" aria-label="Cycle heatmap: each row is one cycle, each square is one day, coloured by pain">
+        <div className="min-w-[760px] sm:min-w-[640px]" role="group" aria-label="Cycle heatmap: each row is one cycle, each square is one day, coloured by pain">
           <div className="grid items-end gap-x-2" style={{ gridTemplateColumns: "84px 1fr" }}>
             <span />
             <div>
@@ -68,7 +73,7 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
                       const future = date > today, p = maxByDate.get(date), b = band(p);
                       const label = `${fmt(date)}, cycle day ${d + 1}: ${future ? "not yet" : p == null ? "no log" : `pain ${p} of 10, ${b.key}`}`;
                       return (
-                        <button key={d} type="button" disabled={!onSelect || future} aria-label={label} title={label} onClick={() => onSelect?.(date)}
+                        <button key={d} type="button" disabled={!onSelect || future} aria-label={label} title={label} onClick={() => onSelect?.(date)} onMouseEnter={() => !future && setPeek(date)} onFocus={() => !future && setPeek(date)}
                           className={`num flex aspect-square items-center justify-center rounded-[6px] text-[10px] font-semibold transition-transform ${!future && onSelect ? "hover:scale-125 hover:shadow-md" : ""} ${date === today ? "ring-2 ring-primary ring-offset-1 ring-offset-[var(--surface)]" : ""}`}
                           style={future ? { border: "1px dashed var(--line)" } : { background: b.color, opacity: p == null ? 0.45 : 1, color: p != null && p >= 4 ? "#fff" : "#2a1f2d" }}>
                           {p != null && p >= 4 ? p : ""}
@@ -82,6 +87,7 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
           </div>
         </div>
       </div>
+      <p className="mt-2 min-h-[1.5rem] text-sm" aria-live="polite">{peek ? <><strong>{fmt(peek)}</strong>{peekPain == null ? ": no log" : <>: pain {peekPain} of 10{peekNames.length ? `, ${peekNames.join(", ")}` : ""}</>}</> : <span className="text-muted">Hover or focus a square to preview a day. Click to open it. On a phone, swipe sideways to see all days.</span>}</p>
       <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
         {BANDS.map((b) => (
           <span key={b.key} className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-3 w-3 rounded-[4px]" style={{ background: b.color, opacity: b.key === "none" ? 0.45 : 1 }} />{b.label}</span>
