@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { LANGS, getLang } from "@/lib/i18n";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, deleteEverything, exportJSON } from "@/lib/db";
 import { loadDemoData } from "@/lib/demoData";
@@ -21,7 +22,8 @@ export default function Settings() {
   return (
     <div className="space-y-4">
       <h1 className="text-4xl">Settings</h1>
-      <div className={row}><span>Theme</span><div className="flex gap-2">{["light", "dark"].map((t) => <button key={t} aria-pressed={theme === t} className={`rounded-full border px-4 py-1.5 text-sm capitalize ${theme === t ? "border-primary bg-primary text-bg" : "border-line"}`} onClick={() => setT(t)}>{t}</button>)}</div></div>
+      <div className={row}><span>Language</span><div className="flex gap-2">{LANGS.map((l) => <button key={l.id} lang={l.id} aria-pressed={getLang() === l.id} className={`rounded-full border px-4 py-1.5 text-sm ${getLang() === l.id ? "border-primary bg-primary text-bg" : "border-line"}`} onClick={() => { localStorage.setItem("heard.lang", l.id); location.reload(); }}>{l.label}</button>)}</div></div>
+        <div className={row}><span>Theme</span><div className="flex gap-2">{["light", "dark"].map((t) => <button key={t} aria-pressed={theme === t} className={`rounded-full border px-4 py-1.5 text-sm capitalize ${theme === t ? "border-primary bg-primary text-bg" : "border-line"}`} onClick={() => setT(t)}>{t}</button>)}</div></div>
       <div className={row}><span>New period started {cycles[0] && <span className="num text-sm text-muted">(last: {cycles[0].startDate})</span>}</span>
         <span className="flex gap-2"><input aria-label="Period start date" type="date" value={start} onChange={(e) => setStart(e.target.value)} className="rounded-xl border border-line bg-bg px-3 py-1.5" />
           <button className="btn" disabled={!start} onClick={async () => { await db.cycles.add({ id: crypto.randomUUID(), startDate: start }); setStart(""); setMsg("Cycle added."); }}>Add</button></span></div>

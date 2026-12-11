@@ -12,6 +12,7 @@ import CycleRing from "@/components/CycleRing";
 import { cycleInfo, lengthRange } from "@/lib/cycle";
 import StreakBadge from "@/components/StreakBadge";
 import { streak } from "@/lib/stats";
+import { getLang, tr, type Lang } from "@/lib/i18n";
 
 const painColor = (p: number) => {
   const stops = ["#81b29a", "#f2cc8f", "#e07a5f", "#9e2a4f"];
@@ -23,7 +24,7 @@ const painColor = (p: number) => {
 
 const BLEED: Bleeding[] = ["none", "spotting", "light", "medium", "heavy"];
 
-function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
+function greeting(lang: Lang) { const h = new Date().getHours(); return tr(h < 12 ? "greet.morning" : h < 18 ? "greet.afternoon" : "greet.evening", lang); }
 
 export default function Today() {
   const [feeling, setFeeling] = useState(3), [pain, setPain] = useState(0), [energy, setEnergy] = useState(3);
@@ -31,6 +32,8 @@ export default function Today() {
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [lang, setLang] = useState<Lang>("en");
+  useEffect(() => setLang(getLang()), []);
   const [flags, setFlags] = useState<string[]>([]);
   const today = todayISO();
   const todays = useLiveQuery(() => db.logs.where("date").equals(today).toArray(), [today]) ?? [];
@@ -74,34 +77,34 @@ export default function Today() {
     <div className="relative">
       <div className="blob -right-10 -top-10 h-72 w-72 bg-primary" />
       <p className="text-muted">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
-      <h1 className="mt-1 text-4xl md:text-5xl">{greeting()}. How are you <em className="text-primary">today</em>?</h1>
+      <h1 className="mt-1 text-4xl md:text-5xl">{greeting(lang)}. {tr("today.pre", lang)}<em className="text-primary">{tr("today.em", lang)}</em>{tr("today.post", lang)}</h1>
       <StreakBadge run={st.run} thisWeek={st.thisWeek} good={st.goodThisMonth} />
       <div className="mt-6"><RedFlagBanner flags={flags} /></div>
       {info && <div className="mt-4"><CycleRing info={info} range={lengthRange(cycles)} /></div>}
 
       <section className="card mt-4 space-y-6 p-6" aria-label="Quick log">
-        <Slider id="feeling" label="Overall feeling" min={1} max={5} value={feeling} onChange={setFeeling} hint="1 rough, 5 great" />
-        <Slider id="pain" label="Pain" min={0} max={10} value={pain} onChange={setPain} color={painColor(pain)} hint="0 none, 10 worst" />
-        <Slider id="energy" label="Energy" min={1} max={5} value={energy} onChange={setEnergy} hint="1 drained, 5 energised" />
+        <Slider id="feeling" label={tr("today.feeling", lang)} min={1} max={5} value={feeling} onChange={setFeeling} hint="1 rough, 5 great" />
+        <Slider id="pain" label={tr("today.pain", lang)} min={0} max={10} value={pain} onChange={setPain} color={painColor(pain)} hint="0 none, 10 worst" />
+        <Slider id="energy" label={tr("today.energy", lang)} min={1} max={5} value={energy} onChange={setEnergy} hint="1 drained, 5 energised" />
         <div>
-          <p id="flow-label" className="font-medium">Flow today</p>
+          <p id="flow-label" className="font-medium">{tr("today.flow", lang)}</p>
           <div role="radiogroup" aria-labelledby="flow-label" className="mt-3 flex flex-wrap gap-2">
             {BLEED.map((b) => (
               <button key={b} role="radio" aria-checked={bleeding === b} onClick={() => setBleeding(b)}
-                className={`rounded-full border px-4 py-1.5 text-sm capitalize ${bleeding === b ? "border-primary bg-primary text-bg" : "border-line"}`}>{b}</button>
+                className={`rounded-full border px-4 py-1.5 text-sm capitalize ${bleeding === b ? "border-primary bg-primary text-bg" : "border-line"}`}>{tr(`bleed.${b}` as const, lang)}</button>
             ))}
           </div>
         </div>
         <div>
           <Orb onText={setNote} />
-          <p className="text-center text-sm text-muted">Talk it out, or type below</p>
+          <p className="text-center text-sm text-muted">{tr("today.talk", lang)}</p>
           <label className="sr-only" htmlFor="note">Notes</label>
           <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="cramps again, worse on the left, skipped class..."
             className="mt-3 w-full rounded-2xl border border-line bg-bg p-4" />
         </div>
         <div className="flex items-center gap-4">
-          <button className="btn" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save log"}</button>
-          <span role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm text-calm transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>{saved && <><Check size={16} aria-hidden /> Saved on this device</>}</span>
+          <button className="btn" onClick={save} disabled={saving}>{saving ? tr("today.saving", lang) : tr("today.save", lang)}</button>
+          <span role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm text-calm transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>{saved && <><Check size={16} aria-hidden /> {tr("today.saved", lang)}</>}</span>
         </div>
         <p className="text-xs text-muted">Your logs are saved on this device only. If AI tagging is switched on, just the note text is sent to tag it.</p>
       </section>
