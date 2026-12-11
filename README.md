@@ -258,7 +258,7 @@ Fonts: Fraunces for headings, Inter for text, Geist Mono for numbers. Cards have
 
 ## Accessibility
 
-- Full keyboard navigation with visible focus rings. Heatmap squares and the day sheet work with the keyboard (Enter to open, Esc to close).
+- A "Skip to content" link, a labelled flow group, and focus rings on slider thumbs. Full keyboard navigation with visible focus rings. Heatmap squares and the day sheet work with the keyboard (Enter to open, Esc to close).
 - Colour contrast is tested in code for both light and dark themes (`tests/contrast.test.ts`).
 - Labels on sliders and the mic orb, and `aria-live` style alerts for safety banners.
 - Color is never the only signal: the heatmap prints numbers and the body map has text descriptions.
@@ -274,13 +274,22 @@ Honest list of what is and is not done:
 - [x] Brief with print and Save as PDF
 - [x] Advocate mode, settings, demo data, onboarding, landing page
 - [x] Rule-based safety checks
-- [ ] Not yet tested in a browser on phones, tablets and large screens
-- [x] 56 automated tests (`npm test`): safety rules with "must not catch" cases, insights, cycle, stats, brief, PDF
+- [x] Checked in a browser at 390 px wide: no sideways scroll on any page. Offline mode needs a production build and has not been tested
+- [x] 110 automated tests (`npm test`): safety rules with "must not catch" cases, insights, cycle, stats, brief, PDF
 - [x] Real PDF download (react-pdf). Print and copy still work too
 - [ ] Advocate scripts are ranked by keywords, not by AI
 - [ ] Safety rules are keyword based and will miss unusual wording
 - [ ] Scripts have not been reviewed by a clinician
 - [ ] Not deployed yet, and no screenshots in this README yet
+
+## Demo script (about 2 minutes)
+
+1. Open Settings and press **Load demo data**. All data is fake.
+2. Today: move the sliders, pick a flow, press **Save log**. A "Saved on this device" note appears.
+3. Insights: show the report card, heatmap and body map.
+4. Brief: show the one-page brief and download the PDF.
+5. Advocate: show a script for a visit where you feel dismissed.
+6. Say it out loud: demo only, not legal advice, not medical advice.
 
 ## Roadmap
 
