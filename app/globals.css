@@ -42,3 +42,6 @@ html, body { overflow-x: clip; }
 .heard-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--fill); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(42,31,45,.35); }
 .heard-range::-moz-range-track { background: transparent; }
 body[data-tour="on"] main { padding-bottom: 16rem !important; }
+.heard-range:focus-visible { outline: none; }
+.heard-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 35%, transparent); }
+.heard-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 35%, transparent); }
