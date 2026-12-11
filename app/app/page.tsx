@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, todayISO } from "@/lib/db";
 import { checkRedFlags } from "@/lib/redFlags";
@@ -29,6 +30,7 @@ export default function Today() {
   const [bleeding, setBleeding] = useState<Bleeding>("none");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [flags, setFlags] = useState<string[]>([]);
   const today = todayISO();
   const todays = useLiveQuery(() => db.logs.where("date").equals(today).toArray(), [today]) ?? [];
@@ -63,6 +65,7 @@ export default function Today() {
     await db.logs.add(log);
     if (note.trim()) await extract(log.id, note.trim());
     setNote(""); setSaving(false);
+    setSaved(true); setTimeout(() => setSaved(false), 2500);
   }
 
   const removeChip = async (log: Log, i: number) => db.logs.update(log.id, { symptoms: log.symptoms.filter((_, k) => k !== i) });
@@ -96,7 +99,10 @@ export default function Today() {
           <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="cramps again, worse on the left, skipped class..."
             className="mt-3 w-full rounded-2xl border border-line bg-bg p-4" />
         </div>
-        <button className="btn" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save log"}</button>
+        <div className="flex items-center gap-4">
+          <button className="btn" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save log"}</button>
+          <span role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm text-calm transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>{saved && <><Check size={16} aria-hidden /> Saved on this device</>}</span>
+        </div>
       </section>
 
       {todays.length > 0 && (
