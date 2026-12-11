@@ -14,6 +14,14 @@ export function averageLength(cycles: Cycle[]): { length: number; estimated: boo
   return { length: Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length), estimated: false };
 }
 
+/** Shortest and longest recent cycle, so the screen can show a range instead of one sure number. */
+export function lengthRange(cycles: Cycle[]): { min: number; max: number } | null {
+  const s = cycles.map((c) => t(c.startDate)).sort((a, b) => a - b);
+  const gaps = s.slice(1).map((x, i) => Math.round((x - s[i]) / DAY)).filter((g) => g >= 18 && g <= 60);
+  if (gaps.length < 2) return null;
+  return { min: Math.min(...gaps), max: Math.max(...gaps) };
+}
+
 export function cycleInfo(cycles: Cycle[], today: string): CycleInfo | null {
   const starts = cycles.map((c) => t(c.startDate)).sort((a, b) => a - b);
   const now = t(today);

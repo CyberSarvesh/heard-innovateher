@@ -8,7 +8,7 @@ import Orb from "@/components/Orb";
 import MagicMoment from "@/components/MagicMoment";
 import RedFlagBanner from "@/components/RedFlagBanner";
 import CycleRing from "@/components/CycleRing";
-import { cycleInfo } from "@/lib/cycle";
+import { cycleInfo, lengthRange } from "@/lib/cycle";
 import StreakBadge from "@/components/StreakBadge";
 import { streak } from "@/lib/stats";
 
@@ -74,7 +74,7 @@ export default function Today() {
       <h1 className="mt-1 text-4xl md:text-5xl">{greeting()}. How are you <em className="text-primary">today</em>?</h1>
       <StreakBadge run={st.run} thisWeek={st.thisWeek} good={st.goodThisMonth} />
       <div className="mt-6"><RedFlagBanner flags={flags} /></div>
-      {info && <div className="mt-4"><CycleRing info={info} /></div>}
+      {info && <div className="mt-4"><CycleRing info={info} range={lengthRange(cycles)} /></div>}
 
       <section className="card mt-4 space-y-6 p-6" aria-label="Quick log">
         <Slider id="feeling" label="Overall feeling" min={1} max={5} value={feeling} onChange={setFeeling} hint="1 rough, 5 great" />
