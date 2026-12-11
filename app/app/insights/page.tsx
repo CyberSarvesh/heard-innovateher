@@ -26,7 +26,7 @@ export default function Insights() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  if (!logs || !cycles) return <div className="card h-40 animate-pulse" aria-busy />;
+  if (!logs || !cycles) return <div className="card h-40 animate-pulse" aria-busy role="status" aria-label="Loading your insights" />;
   if (logs.length === 0) return <div><h1 className="text-4xl">Insights</h1><p className="card mt-6 p-6 text-muted">Patterns appear after a few logs. <Link className="underline text-primary" href="/app">Log today</Link> or load demo data in Settings.</p></div>;
   const shown = phrased ?? facts;
   const stats = symptomStats(logs).slice(0, 6);
