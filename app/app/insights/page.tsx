@@ -7,6 +7,8 @@ import { computeFacts, symptomStats, daysAffected, type Fact } from "@/lib/insig
 import Heatmap from "@/components/Heatmap";
 import BodyMap from "@/components/BodyMap";
 import ReportCard from "@/components/ReportCard";
+import WhatChanged from "@/components/WhatChanged";
+import { symptomChanges } from "@/lib/changes";
 import DaySheet from "@/components/DaySheet";
 import { dayDetail } from "@/lib/day";
 import { reportCard } from "@/lib/stats";
@@ -26,7 +28,7 @@ export default function Insights() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  if (!logs || !cycles) return <div className="card h-40 animate-pulse" aria-busy />;
+  if (!logs || !cycles) return <div className="card h-40 animate-pulse" aria-busy role="status" aria-label="Loading your insights" />;
   if (logs.length === 0) return <div><h1 className="text-4xl">Insights</h1><p className="card mt-6 p-6 text-muted">Patterns appear after a few logs. <Link className="underline text-primary" href="/app">Log today</Link> or load demo data in Settings.</p></div>;
   const shown = phrased ?? facts;
   const stats = symptomStats(logs).slice(0, 6);
@@ -36,6 +38,7 @@ export default function Insights() {
     <div className="space-y-10">
       <h1 className="text-4xl">What your logs show</h1>
       <ReportCard cards={reportCard(logs)} />
+      <WhatChanged changes={symptomChanges(logs)} />
       <section aria-label="Pattern insights" className="grid gap-4 md:grid-cols-2">
         {shown.map((f) => (
           <article key={f.id} className="card p-6">

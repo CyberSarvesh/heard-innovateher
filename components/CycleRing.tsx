@@ -4,7 +4,7 @@ import type { CycleInfo } from "@/lib/cycle";
 
 const COLOR: Record<string, string> = { period: "#9e2a4f", follicular: "#81b29a", "ovulation window": "#f2cc8f", luteal: "#e07a5f" };
 
-export default function CycleRing({ info }: { info: CycleInfo }) {
+export default function CycleRing({ info, range }: { info: CycleInfo; range?: { min: number; max: number } | null }) {
   const R = 52, C = 2 * Math.PI * R;
   const frac = Math.min(1, info.day / info.length);
   return (
@@ -20,6 +20,7 @@ export default function CycleRing({ info }: { info: CycleInfo }) {
       <div>
         <p className="font-display text-2xl capitalize">{info.phase}</p>
         <p className="text-sm text-muted">{info.daysToNext > 1 ? `Next period in about ${info.daysToNext} days` : info.daysToNext === 1 ? "Next period may start tomorrow" : "Your period may be due"}{info.estimated ? " (a guess from a 28-day cycle)" : ""}.</p>
+        {range && range.min !== range.max && <p className="mt-1 text-xs text-muted">Your cycles run {range.min} to {range.max} days, so timing can shift.</p>}
         <p className="mt-1 text-xs text-muted">An estimate to help you notice patterns. Not medical advice.</p>
       </div>
     </div>

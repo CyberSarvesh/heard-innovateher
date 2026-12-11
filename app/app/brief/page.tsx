@@ -79,7 +79,7 @@ export default function Brief() {
           </motion.div>
         )}
         <p role="status" className="mt-2 text-sm text-primary">{msg}</p>
-        <Link href="/app/appointment" className="mt-3 block text-sm text-primary underline">Show a big-type summary on my phone</Link>
+        <Link href="/app/appointment" className="mt-1 block py-2 text-sm text-primary underline">Show a big-type summary on my phone</Link>
         <p className="mt-2 text-xs text-muted">The page on the right updates as you type. You can skip any step.</p>
       </section>
 

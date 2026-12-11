@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { averageLength, cycleInfo } from "../lib/cycle";
+import { averageLength, cycleInfo, lengthRange } from "../lib/cycle";
 
 const cy = (d: string) => ({ id: d, startDate: d });
 
@@ -13,4 +13,10 @@ describe("cycle", () => {
   it("counts days to next period", () => expect(cycleInfo([cy("2026-03-01")], "2026-03-20")?.daysToNext).toBe(9));
   it("returns null before any cycle", () => expect(cycleInfo([cy("2026-03-10")], "2026-03-01")).toBeNull());
   it("returns null with no cycles", () => expect(cycleInfo([], "2026-03-01")).toBeNull());
+});
+
+describe("lengthRange", () => {
+  it("needs two gaps", () => expect(lengthRange([cy("2026-01-01"), cy("2026-01-30")])).toBeNull());
+  it("gives shortest and longest", () => expect(lengthRange([cy("2026-01-01"), cy("2026-01-27"), cy("2026-02-26")])).toEqual({ min: 26, max: 30 }));
+  it("ignores impossible gaps", () => expect(lengthRange([cy("2026-01-01"), cy("2026-01-05"), cy("2026-02-02")])).toBeNull());
 });

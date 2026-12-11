@@ -10,7 +10,7 @@ export default function Timeline() {
   const logs = useLiveQuery(() => db.logs.orderBy("date").reverse().toArray(), []);
   const cycles = useLiveQuery(() => db.cycles.toArray(), []) ?? [];
   const [filter, setFilter] = useState("");
-  if (!logs) return <div className="card h-40 animate-pulse" aria-busy />;
+  if (!logs) return <div className="card h-40 animate-pulse" aria-busy role="status" aria-label="Loading your timeline" />;
   const names = [...new Set(logs.flatMap((l) => l.symptoms.map((s) => s.name)))].sort();
   const shown = filter ? logs.filter((l) => l.symptoms.some((s) => s.name === filter)) : logs;
   return (
@@ -23,6 +23,7 @@ export default function Timeline() {
           <select value={filter} onChange={(e) => setFilter(e.target.value)} className="ml-2 rounded-full border border-line bg-surface px-3 py-1">
             <option value="">All</option>{names.map((n) => <option key={n}>{n}</option>)}
           </select></label>
+        <p className="mt-2 text-sm text-muted" role="status">Showing {shown.length} of {logs.length} {logs.length === 1 ? "entry" : "entries"}{filter && <> for {filter}. <button className="text-primary underline" onClick={() => setFilter("")}>Clear filter</button></>}</p>
         <ol className="relative mt-6 space-y-4 border-l border-line pl-6">
           {shown.map((l) => {
             const cd = cycleDay(l.date, cycles);
