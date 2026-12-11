@@ -1,8 +1,16 @@
 // Heard service worker: pages and assets you opened once keep working offline.
 // All symptom data lives in the browser (IndexedDB); this file never stores it.
-const CACHE = "heard-v1";
+const CACHE = "heard-v2";
+const SHELL = ["/", "/app", "/app/timeline", "/app/insights", "/app/brief", "/app/advocate", "/app/appointment", "/app/practice", "/app/settings"];
 
-self.addEventListener("install", () => self.skipWaiting());
+// Save the main pages on install so they open offline even if never visited. A failed page is skipped.
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting()),
+  );
+});
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
