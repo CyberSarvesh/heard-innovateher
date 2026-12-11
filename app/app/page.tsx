@@ -103,6 +103,7 @@ export default function Today() {
           <button className="btn" onClick={save} disabled={saving}>{saving ? "Saving..." : "Save log"}</button>
           <span role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm text-calm transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>{saved && <><Check size={16} aria-hidden /> Saved on this device</>}</span>
         </div>
+        <p className="text-xs text-muted">Your logs are saved on this device only. If AI tagging is switched on, just the note text is sent to tag it.</p>
       </section>
 
       {todays.length > 0 && (
