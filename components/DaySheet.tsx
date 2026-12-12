@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import type { DayDetail } from "@/lib/day";
 import Chips from "./Chips";
+import DeleteEntry from "./DeleteEntry";
 import { painFill } from "./Heatmap";
 
 export default function DaySheet({ d, onClose }: { d: DayDetail; onClose: () => void }) {
@@ -41,6 +42,7 @@ export default function DaySheet({ d, onClose }: { d: DayDetail; onClose: () => 
               {(l.impact?.missedSchool || l.impact?.missedWork || l.impact?.cancelledPlans) && (
                 <p className="mt-3 text-sm text-ink font-medium">{[l.impact.missedSchool && "Missed school", l.impact.missedWork && "Missed work", l.impact.cancelledPlans && "Cancelled plans"].filter(Boolean).join(" · ")}</p>
               )}
+              <DeleteEntry id={l.id} date={l.date} />
             </article>
           ))}
         </>)}

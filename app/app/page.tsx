@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, todayISO } from "@/lib/db";
@@ -13,6 +13,7 @@ import RedFlagBanner from "@/components/RedFlagBanner";
 import CycleRing from "@/components/CycleRing";
 import { cycleInfo, lengthRange } from "@/lib/cycle";
 import StreakBadge from "@/components/StreakBadge";
+import DeleteEntry from "@/components/DeleteEntry";
 import { streak } from "@/lib/stats";
 import { getLang, tr, type Lang } from "@/lib/i18n";
 
@@ -32,6 +33,8 @@ export default function Today() {
   const [feeling, setFeeling] = useState(3), [pain, setPain] = useState(0), [energy, setEnergy] = useState(3);
   const [bleeding, setBleeding] = useState<Bleeding>("none");
   const [note, setNote] = useState("");
+  const [past, setPast] = useState(""); // empty means today
+  const banner = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
@@ -70,10 +73,12 @@ export default function Today() {
     setSaving(true);
     const redFlags = checkRedFlags({ note, pain, bleeding });
     setFlags(redFlags);
-    const log: Log = { id: crypto.randomUUID(), date: today, feeling: feeling as Log["feeling"], pain, energy: energy as Log["energy"], bleeding, note: note || undefined, symptoms: [], redFlags, createdAt: Date.now(), pendingAI: !!note };
+    // The banner sits above the form. Bring it into view so a safety message is never missed.
+    if (redFlags.length) requestAnimationFrame(() => { banner.current?.scrollIntoView({ block: "center" }); banner.current?.focus({ preventScroll: true }); });
+    const log: Log = { id: crypto.randomUUID(), date: past || today, feeling: feeling as Log["feeling"], pain, energy: energy as Log["energy"], bleeding, note: note.trim() || undefined, symptoms: [], redFlags, createdAt: Date.now(), pendingAI: !!note.trim() };
     await db.logs.add(log);
     if (note.trim()) await extract(log.id, note.trim());
-    setNote(""); setSaving(false);
+    setNote(""); setPast(""); setSaving(false);
     setSaved(true); setTimeout(() => setSaved(false), 2500);
   }
 
@@ -85,7 +90,7 @@ export default function Today() {
       <p className="text-muted">{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
       <h1 className="mt-1 text-4xl md:text-5xl">{greeting(lang)}. {tr("today.pre", lang)}<em className="text-primary">{tr("today.em", lang)}</em>{tr("today.post", lang)}</h1>
       <StreakBadge run={st.run} thisWeek={st.thisWeek} good={st.goodThisMonth} />
-      <div className="mt-6"><RedFlagBanner flags={flags} /></div>
+      <div ref={banner} tabIndex={-1} className="mt-6 outline-none"><RedFlagBanner flags={flags} /></div>
       {info && <div className="mt-4"><CycleRing info={info} range={lengthRange(cycles)} /></div>}
 
       <section className="card mt-4 space-y-6 p-6" aria-label="Quick log">
@@ -108,6 +113,10 @@ export default function Today() {
           <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="cramps again, worse on the left, skipped class..."
             className="mt-3 w-full rounded-2xl border border-line bg-bg p-4" />
         </div>
+        <label className="flex flex-wrap items-center gap-2 text-sm text-muted">Logging for
+          <input type="date" value={past || today} max={today} onChange={(e) => setPast(e.target.value === today ? "" : e.target.value)} className="rounded-xl border border-line bg-bg px-3 py-1.5 text-ink" />
+          {past && <span className="text-ink">a past day, not today</span>}
+        </label>
         <div className="flex items-center gap-4">
           <button className="btn" onClick={save} disabled={saving}>{saving ? tr("today.saving", lang) : tr("today.save", lang)}</button>
           <span role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm text-calm transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>{saved && <><Check size={16} aria-hidden /> {tr("today.saved", lang)}</>}</span>
@@ -126,6 +135,7 @@ export default function Today() {
                   : l.note ? <MagicMoment note={l.note} symptoms={l.symptoms} onRemove={(i) => removeChip(l, i)} />
                   : <p className="text-sm text-muted">No note, so no tags. Add a few words next time to see the magic.</p>}
               </div>
+              <DeleteEntry id={l.id} date={l.date} />
             </article>
           ))}
         </section>
