@@ -9,10 +9,18 @@ import { painFill } from "./Heatmap";
 
 export default function DaySheet({ d, onClose }: { d: DayDetail; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !sheet.current) return;
+      const items = sheet.current.querySelectorAll<HTMLElement>("button, a[href]");
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", key);
     return () => { window.removeEventListener("keydown", key); prev?.focus?.(); };
   }, [onClose]);
@@ -21,7 +29,7 @@ export default function DaySheet({ d, onClose }: { d: DayDetail; onClose: () => 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center md:items-center" role="presentation">
       <motion.div className="absolute inset-0 bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose} aria-hidden />
-      <motion.div role="dialog" aria-modal="true" aria-label={`Details for ${title}`}
+      <motion.div ref={sheet} role="dialog" aria-modal="true" aria-label={`Details for ${title}`}
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className="card relative max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-b-none p-6 md:rounded-b-card">
         <button ref={closeRef} onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-full p-1 text-muted hover:text-ink"><X size={20} /></button>

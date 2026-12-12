@@ -16,7 +16,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
     <div key="1"><h1 className="text-4xl">Our privacy promise</h1>
       <ul className="mt-4 space-y-2 text-muted">
         <li>Your logs stay on this device. No account.</li>
-        <li>Only the text you write is sent to AI. Never your name.</li>
+        <li>If AI is on, note text and summary sentences go to it, without your name.</li>
         <li>Export or delete everything, any time.</li></ul></div>,
     <div key="2"><h1 className="text-4xl">When did your last period start?</h1>
       <p className="mt-2 text-muted">Optional. It helps Heard line up your symptoms with your cycle.</p>

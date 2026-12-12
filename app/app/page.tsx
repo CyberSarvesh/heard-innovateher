@@ -107,7 +107,7 @@ export default function Today() {
           </div>
         </div>
         <div>
-          <Orb onText={setNote} />
+          <Orb value={note} onText={setNote} />
           <p className="text-center text-sm text-muted">{tr("today.talk", lang)}</p>
           <label className="sr-only" htmlFor="note">Notes</label>
           <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="cramps again, worse on the left, skipped class..."
@@ -121,7 +121,7 @@ export default function Today() {
           <button className="btn" onClick={save} disabled={saving}>{saving ? tr("today.saving", lang) : tr("today.save", lang)}</button>
           <span role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm text-calm transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>{saved && <><Check size={16} aria-hidden /> {tr("today.saved", lang)}</>}</span>
         </div>
-        <p className="text-xs text-muted">Your logs are saved on this device only. If AI tagging is switched on, just the note text is sent to tag it.</p>
+        <p className="text-xs text-muted">Your logs are saved on this device only. If AI tagging is switched on, the note text is sent to tag it. Voice typing uses your browser&apos;s speech service, which may send audio to its maker.</p>
       </section>
 
       {todays.length > 0 && (

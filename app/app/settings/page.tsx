@@ -6,7 +6,7 @@ import { db, deleteEverything, exportJSON, importJSON, todayISO } from "@/lib/db
 import { loadDemoData, removeDemoData } from "@/lib/demoData";
 
 export default function Settings() {
-  const [theme, setTheme] = useState(() => (typeof window === "undefined" ? "light" : localStorage.getItem("heard.theme") ?? "light"));
+  const [theme, setTheme] = useState(() => (typeof window === "undefined" ? "light" : document.documentElement.dataset.theme ?? "light"));
   const [msg, setMsg] = useState("");
   const cycles = useLiveQuery(() => db.cycles.orderBy("startDate").reverse().toArray(), []) ?? [];
   const [start, setStart] = useState("");
@@ -55,7 +55,7 @@ export default function Settings() {
       <div className={row}><span>Delete everything on this device</span><button className="btn btn-ghost" onClick={async () => { if (confirm("Delete all logs, cycles and saved scripts? This cannot be undone.")) { await deleteEverything(); setMsg("Everything deleted."); } }}>Delete everything</button></div>
       <p role="status" className="text-sm text-primary">{msg}</p>
       <section className="card p-5 text-sm text-muted"><h2 className="mb-2 text-xl text-ink">About and disclaimers</h2>
-        <p>Heard organises what you tell it. It does not diagnose, treat, or replace a doctor. In an emergency, call your local emergency number. Your data stays in this browser. Only the text of a note is sent to an AI service to find symptoms.</p></section>
+        <p>Heard organises what you tell it. It does not diagnose, treat, or replace a doctor. In an emergency, call your local emergency number. Your logs stay in this browser. If AI is switched on, the text of a note is sent to Google Gemini to find symptoms, and the summary sentences on Insights are sent to be reworded. Voice typing uses your browser&apos;s speech service, which may send audio to its maker.</p></section>
     </div>
   );
 }

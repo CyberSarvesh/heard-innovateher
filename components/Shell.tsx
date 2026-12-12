@@ -25,7 +25,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const demo = new URLSearchParams(location.search).get("demo") === "1";
     setOnboarded(demo || localStorage.getItem("heard.onboarded") === "1");
-    document.documentElement.dataset.theme = localStorage.getItem("heard.theme") ?? "light";
     const l = getLang(); setLang(l); document.documentElement.lang = l;
     setReady(true);
   }, []);
