@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Log, Cycle } from "./types";
+import { localISO } from "./date";
 
 class HeardDB extends Dexie {
   logs!: Table<Log, string>;
@@ -12,7 +13,7 @@ class HeardDB extends Dexie {
 
 export const db = new HeardDB();
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+export const todayISO = () => localISO();
 
 export async function deleteEverything() {
   await db.logs.clear();

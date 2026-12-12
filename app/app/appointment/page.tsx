@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft, Maximize2 } from "lucide-react";
 import { db } from "@/lib/db";
+import { daysAgo } from "@/lib/date";
 import { buildBrief } from "@/lib/brief";
 import { cap } from "@/lib/insights";
-
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 // Big-type summary to show on a phone across the desk. Light colors on purpose, like paper.
 export default function Appointment() {
@@ -15,7 +14,7 @@ export default function Appointment() {
   const cycles = useLiveQuery(() => db.cycles.toArray(), []);
   const [days, setDays] = useState(90);
   if (!logs || !cycles) return <div className="card h-40 animate-pulse" aria-busy />;
-  const b = buildBrief(logs, cycles, { from: iso(new Date(Date.now() - days * 86400000)), to: iso(new Date()), reason: "", tried: "", concern: "" });
+  const b = buildBrief(logs, cycles, { from: daysAgo(days), to: daysAgo(0), reason: "", tried: "", concern: "" });
   const top = b.stats.slice(0, 3);
   const full = () => document.documentElement.requestFullscreen?.().catch(() => {});
   return (

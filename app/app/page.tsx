@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, todayISO } from "@/lib/db";
+import { daysAgo } from "@/lib/date";
 import { checkRedFlags } from "@/lib/redFlags";
 import type { Bleeding, Log, Symptom } from "@/lib/types";
 import Orb from "@/components/Orb";
@@ -41,7 +42,7 @@ export default function Today() {
   const info = cycleInfo(cycles, today);
   const allLogs = useLiveQuery(() => db.logs.toArray(), []) ?? [];
   const st = streak(allLogs, today);
-  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const weekAgo = daysAgo(6);
   const weekCount = useLiveQuery(async () => new Set((await db.logs.where("date").aboveOrEqual(weekAgo).toArray()).map((l) => l.date)).size, [weekAgo]) ?? 0;
 
   async function extract(id: string, text: string) {

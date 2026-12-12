@@ -5,10 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Printer, Copy, Download, ArrowLeft, ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
+import { daysAgo } from "@/lib/date";
 import { buildBrief, briefText, type Answers } from "@/lib/brief";
 import BriefDoc from "@/components/BriefDoc";
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 const STEPS = [
   { key: "range", title: "Which dates should the brief cover?", sub: "Most people pick the last three months." },
   { key: "reason", title: "Why are you going?", sub: "One line is enough." },
@@ -20,7 +20,7 @@ export default function Brief() {
   const logs = useLiveQuery(() => db.logs.toArray(), []);
   const cycles = useLiveQuery(() => db.cycles.toArray(), []);
   const [step, setStep] = useState(0);
-  const [a, setA] = useState<Answers>({ from: iso(new Date(Date.now() - 90 * 86400000)), to: iso(new Date()), reason: "", tried: "", concern: "" });
+  const [a, setA] = useState<Answers>({ from: daysAgo(90), to: daysAgo(0), reason: "", tried: "", concern: "" });
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   if (!logs || !cycles) return <div className="card h-40 animate-pulse" aria-busy />;
