@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { db } from "@/lib/db";
+import { db, todayISO } from "@/lib/db";
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
@@ -21,7 +21,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
     <div key="2"><h1 className="text-4xl">When did your last period start?</h1>
       <p className="mt-2 text-muted">Optional. It helps Heard line up your symptoms with your cycle.</p>
       <label className="mt-4 block"><span className="sr-only">Last period start date</span>
-        <input type="date" value={start} onChange={(e) => setStart(e.target.value)} className="rounded-xl border border-line bg-surface px-4 py-2" /></label></div>,
+        <input type="date" max={todayISO()} value={start} onChange={(e) => setStart(e.target.value)} className="rounded-xl border border-line bg-surface px-4 py-2" /></label></div>,
   ];
   return (
     <main className="relative mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6">
