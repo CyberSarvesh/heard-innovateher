@@ -9,7 +9,7 @@ Record the screen at 1280 px wide with a quiet voice-over. Load demo data first 
 | 0:35 | Insights: report card, What changed lately | "After a few weeks, Heard shows what is happening, in plain words." |
 | 0:55 | Cycle heatmap, hover a day | "Pain peaks around day 3 of her cycle. Hover any day to see what happened." |
 | 1:10 | Body map, front and back | "And where it hurts." |
-| 1:20 | Brief: show PDF | "One page for the doctor, with the facts she would forget." |
+| 1:20 | Brief: show PDF and point at the pain chart | "One page for the doctor: every day of pain at a glance, and her own words." |
 | 1:35 | Advocate | "And words to use when she feels brushed off." |
 | 1:50 | Settings: Hindi, then back | "It works in Hindi too, and all data stays on her device." |
 | 1:58 | Title card | "Heard. Demo only, not medical advice." |

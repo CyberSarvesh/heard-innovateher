@@ -148,7 +148,7 @@ The key design rule: **the AI never invents numbers.**
 
 - **Extraction** (`app/api/extract`): the prompt forbids diagnosing and inventing symptoms. The reply is validated with Zod. If the AI fails twice, the keyword extractor is used.
 - **Insights** (`lib/insights.ts`): symptom frequency, average severity, cycle alignment (symptom present within 3 days before to 2 days after the period start, in at least 60% of cycles), side bias and days affected are all computed in code.
-- **Phrasing** (`app/api/phrase-insights`): the AI only rewords. A guard checks that every number from the original sentence survives. If not, the original sentence is used.
+- **Phrasing** (`app/api/phrase-insights`): the AI only rewords. A guard (`lib/phrase.ts`) checks that no number is changed, dropped or added, and that sides and symptom names are unchanged. If not, the original sentence is used.
 - **Brief**: built from the computed stats and your answers. No AI is needed to produce it.
 
 ## Tech stack
@@ -159,7 +159,7 @@ The key design rule: **the AI never invents numbers.**
 | Styling | Tailwind CSS 3 with CSS variable design tokens |
 | Motion | Framer Motion, with `prefers-reduced-motion` respected |
 | Storage | Dexie.js on IndexedDB |
-| AI | Google Gemini (`gemini-2.0-flash` by default), called from server routes |
+| AI | Google Gemini (`gemini-flash-latest` by default), called from server routes |
 | Validation | Zod |
 | Voice | Web Speech API |
 | Icons | Lucide |
@@ -184,12 +184,12 @@ Create a file named `.env.local` in the project root:
 
 ```
 GEMINI_API_KEY=your-key-here
-# GEMINI_MODEL=gemini-2.0-flash
+# GEMINI_MODEL=gemini-flash-latest
 ```
 
 Get a free key from [Google AI Studio](https://aistudio.google.com/). Never commit `.env.local`. It is already in `.gitignore`.
 
-Without a key, Heard uses its offline keyword extractor, and insight sentences stay in their plain computed form.
+Without a key, Heard uses its keyword extractor, and insight sentences stay in their plain computed form. The AI path has not been run against a live key since the model change.
 
 ### Scripts
 
@@ -278,11 +278,15 @@ Honest list of what is and is not done:
 - [x] Advocate mode, settings, demo data, onboarding, landing page
 - [x] Rule-based safety checks
 - [x] Checked in a browser at 390 px wide: no sideways scroll on any page. Offline mode needs a production build and has not been tested
-- [x] 110 automated tests (`npm test`): safety rules with "must not catch" cases, insights, cycle, stats, brief, PDF
+- [x] 169 automated tests (`npm test`): safety rules with "must not catch" cases, local dates, insights, cycle, stats, brief, PDF, backup, AI guard
 - [x] Real PDF download (react-pdf). Print and copy still work too
 - [ ] Advocate scripts are ranked by keywords, not by AI
 - [ ] Safety rules are keyword based and will miss unusual wording
-- [ ] Scripts have not been reviewed by a clinician
+- [ ] Scripts and safety rules have not been reviewed by a clinician
+- [ ] You can delete an entry but not edit it in place
+- [ ] Hindi covers only the navigation and Today screen; the safety messages are English only
+- [ ] The PDF font cannot draw Hindi text
+- [ ] `npm audit` reports a PostCSS issue inside Next 15. It concerns build-time CSS processing; the fix is a Next 16 upgrade, not done yet
 - [ ] Not deployed yet, and no screenshots in this README yet
 
 ## Demo script (about 2 minutes)
@@ -296,10 +300,9 @@ Honest list of what is and is not done:
 
 ## Roadmap
 
-- Deploy to Vercel, add screenshots and a short demo GIF
-- Tests for red flags and insight calculations
-- Install as an app with offline support
-- Hindi and Spanish
+- Deploy, add screenshots and a short demo GIF
+- Safety messages and the rest of the app in Hindi, then Spanish
+- Edit an entry in place
 - Appointment reminder
 - Clinician-reviewed script library
 - Optional encrypted sync
