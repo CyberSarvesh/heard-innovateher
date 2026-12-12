@@ -15,6 +15,8 @@ export type BriefData = {
 
 export const FOOTER = "Patient-reported log generated with Heard. Not a diagnosis.";
 
+const noStop = (s: string) => s.trim().replace(/[.\s]+$/, "");
+
 export function buildBrief(logs: Log[], cycles: Cycle[], a: Answers, savedScriptIds: string[] = []): BriefData {
   const inRange = logs.filter((l) => l.date >= a.from && l.date <= a.to);
   const stats = symptomStats(inRange).slice(0, 6);
@@ -23,14 +25,16 @@ export function buildBrief(logs: Log[], cycles: Cycle[], a: Answers, savedScript
   const questions = [
     `What could be causing my ${top}, and what would help us find out?`,
     "Are there tests (such as an ultrasound or blood work) that would be useful?",
-    a.tried.trim() ? `I have tried ${a.tried.trim().replace(/\.$/, "")}. What other options are there?` : "What treatment options are there?",
+    a.tried.trim() ? `I have tried ${noStop(a.tried)}. What other options are there?` : "What treatment options are there?",
     "Would a referral to a specialist make sense?",
     "When should I come back, and which signs mean I should seek urgent care?",
-    ...SCRIPTS.filter((s) => savedScriptIds.includes(s.id)).map((s) => s.text),
+    ...SCRIPTS.filter((s) => savedScriptIds.includes(s.id)).map((s) =>
+      // Scripts are written to be spoken, so fill any blank before it goes on paper.
+      s.text.replace("[concern]", noStop(a.concern) || "why my symptoms are this strong")),
   ];
   return {
     from: a.from, to: a.to, daysLogged: new Set(inRange.map((l) => l.date)).size,
-    reason: a.reason.trim(), concern: a.concern.trim(), tried: a.tried.trim(),
+    reason: noStop(a.reason), concern: noStop(a.concern), tried: a.tried.trim(),
     stats, patterns, impact: daysAffected(inRange), questions, footer: FOOTER,
   };
 }

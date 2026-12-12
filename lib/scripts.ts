@@ -28,8 +28,10 @@ export const SCRIPTS: Script[] = [
   s("s3", "Second opinion", "Start fresh politely", "Thank you for your time. I am going to see another doctor to explore this further.", ["leave", "switch", "another", "new"]),
 ];
 
+const STOP = new Set(["the", "and", "was", "but", "for", "that", "this", "with", "said", "says", "she", "they", "just", "not", "doctor", "would", "wouldn", "did", "didn", "have", "had", "you", "are", "can", "could"]);
+
 export function rank(query: string, n = 3): Script[] {
-  const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
-  return SCRIPTS.map((sc) => ({ sc, score: words.reduce((a, w) => a + (sc.keywords.some((k) => k.includes(w) || w.includes(k)) ? 2 : 0) + (sc.text.toLowerCase().includes(w) ? 1 : 0) + (sc.category.toLowerCase().includes(w) ? 1 : 0), 0) }))
+  const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2 && !STOP.has(w));
+  return SCRIPTS.map((sc) => ({ sc, score: words.reduce((a, w) => a + (sc.keywords.some((k) => k === w || (k.length > 3 && w.startsWith(k))) ? 2 : 0) + (sc.text.toLowerCase().includes(w) ? 1 : 0) + (sc.category.toLowerCase().includes(w) ? 1 : 0), 0) }))
     .filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, n).map((x) => x.sc);
 }

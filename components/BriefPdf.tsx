@@ -48,7 +48,7 @@ export function BriefPdf({ b }: { b: BriefData }) {
         <Text>{b.tried || "Not provided"}</Text>
 
         <Text style={s.h}>Questions I would like to ask</Text>
-        {b.questions.slice(0, 8).map((q, i) => <Text key={q} style={s.bullet}>{i + 1}. {q}</Text>)}
+        {b.questions.map((q, i) => <Text key={q} style={s.bullet}>{i + 1}. {q}</Text>)}
 
         <Text style={s.foot} fixed>{b.footer}</Text>
       </Page>
