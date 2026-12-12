@@ -6,6 +6,7 @@ import { Sun, CalendarDays, Sparkles, FileText, MoreHorizontal, MessageSquareHea
 import { useEffect, useState } from "react";
 import Onboarding from "./Onboarding";
 import Tour from "./Tour";
+import DemoNotice from "./DemoNotice";
 import { getLang, tr, type Key, type Lang } from "@/lib/i18n";
 
 const tabs: { href: string; label: string; key: Key; icon: typeof Sun }[] = [
@@ -47,6 +48,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </nav>
       <motion.main id="main" tabIndex={-1} key={path} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto max-w-4xl px-5 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
+        {["/app", "/app/insights", "/app/brief", "/app/appointment"].includes(path) && <DemoNotice />}
         {children}
       </motion.main>
       <Tour />

@@ -34,3 +34,12 @@ describe("red flags: negations and everyday phrasing", () => {
   it("going through a pad an hour", () => expect(f("going through a pad an hour")).toContain("heavy_bleeding"));
   it("curly apostrophe from a phone", () => expect(f("I don’t want to be here")).toContain("self_harm"));
 });
+
+describe("red flags: words that only look like negation", () => {
+  it("couldn't stop soaking", () => expect(f("couldn't stop soaking through pads")).toContain("heavy_bleeding"));
+  it("would not stop soaking", () => expect(f("it would not stop soaking through my pad")).toContain("heavy_bleeding"));
+  it("can't stop passing out", () => expect(f("can't stop passing out")).toContain("fainting"));
+  it("not sure I fainted", () => expect(f("not sure I fainted")).toContain("fainting"));
+  it("never soaked this fast", () => expect(f("I've never soaked through a pad this fast")).toContain("heavy_bleeding"));
+  it("an hour ago is a time, not a rate", () => expect(f("period started an hour ago, changed my pad")).toEqual([]));
+});

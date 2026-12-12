@@ -278,7 +278,7 @@ Honest list of what is and is not done:
 - [x] Advocate mode, settings, demo data, onboarding, landing page
 - [x] Rule-based safety checks
 - [x] Checked in a browser at 390 px wide: no sideways scroll on any page. Offline mode needs a production build and has not been tested
-- [x] 169 automated tests (`npm test`): safety rules with "must not catch" cases, local dates, insights, cycle, stats, brief, PDF, backup, AI guard
+- [x] 170+ automated tests (`npm test`): safety rules with "must not catch" cases, local dates, insights, cycle, stats, brief, PDF, backup, AI guard
 - [x] Real PDF download (react-pdf). Print and copy still work too
 - [ ] Advocate scripts are ranked by keywords, not by AI
 - [ ] Safety rules are keyword based and will miss unusual wording

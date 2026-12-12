@@ -14,7 +14,7 @@ export const RED_FLAG_MESSAGES: Record<string, string> = {
 };
 
 const SOAKED = /\bsoak(ed|ing|s)?\s+(through\s+)?((a|an|my|the|one|two|\d+)\s+)?(\w+\s+)?(pad|tampon)s?\b/;
-const HOURLY = /\b(every|each|an|per)\s+(1\s*|one\s+|2\s*|two\s+)?(hour|hr)s?\b|\bhourly\b/;
+const HOURLY = /\b(every|each|an|per)\s+(1\s*|one\s+|2\s*|two\s+)?(hour|hr)s?\b(?!\s+ago)|\bhourly\b/;
 // "Hourly" only matters next to changing, soaking or filling a pad or tampon.
 const CHANGING = /\b(soak\w*|chang\w*|fill\w*|go(ing|es)? through|went through|bleeding through)\b/;
 const PRODUCT = /\b(pads?|tampons?|cups?|bleed(ing)?|blood)\b/;

@@ -1,6 +1,7 @@
 import type { Log, Cycle } from "./types";
 import { computeFacts, symptomStats, daysAffected, cap, type SymptomStat } from "./insights";
 import { SCRIPTS } from "./scripts";
+import { isDemo } from "./demoData";
 import { painDays, ownWords, type PainDay, type Quote } from "./painPicture";
 
 export type Answers = { from: string; to: string; reason: string; tried: string; concern: string; includeQuotes?: boolean };
@@ -22,6 +23,8 @@ const noStop = (s: string) => s.trim().replace(/[.\s]+$/, "");
 // Lower-cases a leading capital, but leaves "I" and acronyms such as PCOS alone.
 const midSentence = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
+export const DEMO_FOOTER = `${FOOTER} Includes made-up demo data, not a real patient record.`;
+
 export function buildBrief(logs: Log[], cycles: Cycle[], a: Answers, savedScriptIds: string[] = []): BriefData {
   const inRange = logs.filter((l) => l.date >= a.from && l.date <= a.to);
   const stats = symptomStats(inRange).slice(0, 6);
@@ -40,7 +43,7 @@ export function buildBrief(logs: Log[], cycles: Cycle[], a: Answers, savedScript
   return {
     from: a.from, to: a.to, daysLogged: new Set(inRange.map((l) => l.date)).size,
     reason: noStop(a.reason), concern: noStop(a.concern), tried: a.tried.trim(),
-    stats, patterns, impact: daysAffected(inRange), questions, footer: FOOTER,
+    stats, patterns, impact: daysAffected(inRange), questions, footer: inRange.some((l) => isDemo(l.id)) ? DEMO_FOOTER : FOOTER,
     days: painDays(inRange, cycles, a.to), quotes: a.includeQuotes === false ? [] : ownWords(inRange),
   };
 }

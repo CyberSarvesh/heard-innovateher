@@ -1,4 +1,5 @@
 import type { Log, Cycle } from "./types";
+import { checkRedFlags } from "./redFlags";
 
 const DAY = 86400000;
 const t = (s: string) => Date.parse(s + "T00:00:00Z");
@@ -26,7 +27,7 @@ export function ownWords(logs: Log[], n = 3): Quote[] {
   const seenDate = new Set<string>(), seenText = new Set<string>(), out: Quote[] = [];
   for (const l of [...logs].sort((a, b) => b.pain - a.pain || b.date.localeCompare(a.date))) {
     const text = l.note?.trim();
-    if (!text || l.pain < 5 || l.redFlags.includes("self_harm") || seenDate.has(l.date) || seenText.has(text.toLowerCase())) continue;
+    if (!text || l.pain < 5 || l.redFlags.includes("self_harm") || checkRedFlags(l).includes("self_harm") || seenDate.has(l.date) || seenText.has(text.toLowerCase())) continue;
     seenDate.add(l.date); seenText.add(text.toLowerCase());
     out.push({ date: l.date, pain: l.pain, text: text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text });
     if (out.length === n) break;

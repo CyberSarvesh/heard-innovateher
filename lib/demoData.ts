@@ -87,7 +87,7 @@ export function buildDemoData(): { logs: Log[]; cycles: Cycle[] } {
   return { logs, cycles };
 }
 
-const isDemo = (id: string) => id.startsWith("demo") || /^cy\d$/.test(id);
+export const isDemo = (id: string) => id.startsWith("demo") || /^cy\d$/.test(id);
 
 /** Ask before mixing demo data into a real diary. Returns false if the user says no. */
 export async function loadDemoData(ask: (message: string) => boolean = (m) => window.confirm(m)): Promise<boolean> {
