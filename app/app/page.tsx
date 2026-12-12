@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, todayISO } from "@/lib/db";
 import { daysAgo } from "@/lib/date";
+import { localExtract } from "@/lib/extract";
 import { checkRedFlags } from "@/lib/redFlags";
 import type { Bleeding, Log, Symptom } from "@/lib/types";
 import Orb from "@/components/Orb";
@@ -52,7 +53,11 @@ export default function Today() {
       const data = await res.json();
       const symptoms: Symptom[] = data.symptoms ?? [];
       await db.logs.update(id, { symptoms, impact: data.impact, pendingAI: false });
-    } catch { await db.logs.update(id, { pendingAI: true }); }
+    } catch {
+      // Offline or server down: tag on this device so the note is never left waiting.
+      const { symptoms, impact } = localExtract(text);
+      await db.logs.update(id, { symptoms, impact, pendingAI: false });
+    }
   }
 
   // Retry any note that could not be tagged earlier.
