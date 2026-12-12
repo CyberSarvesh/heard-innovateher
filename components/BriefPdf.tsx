@@ -1,5 +1,6 @@
 "use client";
-import { Document, Page, Text, View, StyleSheet, pdf } from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Svg, Rect, Path, Line, pdf } from "@react-pdf/renderer";
+import { PLOT, painBars } from "@/lib/painPicture";
 import type { BriefData } from "@/lib/brief";
 import { cap } from "@/lib/insights";
 
@@ -30,6 +31,16 @@ export function BriefPdf({ b }: { b: BriefData }) {
         <Text style={s.h}>Reason for visit</Text>
         <Text>{b.reason || "Not provided"}. Top concern: {b.concern || "not provided"}.</Text>
 
+        {b.days.length > 0 && (<View wrap={false}>
+          <Text style={s.h}>Pain by day</Text>
+          <Svg width={515} height={(515 * PLOT.base + 515 * 12) / PLOT.w} viewBox={`0 0 ${PLOT.w} ${PLOT.base + 12}`}>
+            {[0, 5, 10].map((v) => { const y = PLOT.base - (v / 10) * (PLOT.base - PLOT.top); return <Line key={v} x1={PLOT.left} x2={PLOT.w} y1={y} y2={y} stroke={LINE} strokeWidth={1} />; })}
+            {painBars(b.days).filter((x) => x.h > 0).map((x) => <Rect key={x.day.date} x={x.x} y={x.y} width={x.w} height={x.h} fill={MULBERRY} />)}
+            {painBars(b.days).filter((x) => x.day.periodStart).map((x) => <Path key={x.day.date} d={`M ${x.x + x.w / 2} ${PLOT.base + 3} l 4 7 h -8 Z`} fill={TERRA} />)}
+          </Svg>
+          <Text style={s.meta}>{b.days[0].date} to {b.days[b.days.length - 1].date}. Taller bar, more pain (0 to 10). Triangle: period started. Empty: nothing logged.</Text>
+        </View>)}
+
         <Text style={s.h}>Key symptoms</Text>
         <View style={[s.row, { borderTopWidth: 0 }]}><Text style={[s.c1, { color: MUTED }]}>Symptom</Text><Text style={[s.c2, { color: MUTED }]}>Days · avg · max</Text></View>
         {b.stats.map((x) => (
@@ -46,6 +57,11 @@ export function BriefPdf({ b }: { b: BriefData }) {
 
         <Text style={s.h}>Treatments tried</Text>
         <Text>{b.tried || "Not provided"}</Text>
+
+        {b.quotes.length > 0 && (<>
+          <Text style={s.h}>In my own words</Text>
+          {b.quotes.map((q) => <Text key={q.date} style={s.bullet}>{q.date}, pain {q.pain}/10: "{q.text}"</Text>)}
+        </>)}
 
         <Text style={s.h}>Questions I would like to ask</Text>
         {b.questions.map((q, i) => <Text key={q} style={s.bullet}>{i + 1}. {q}</Text>)}

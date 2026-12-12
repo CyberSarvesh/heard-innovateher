@@ -65,13 +65,13 @@ Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brie
 ### Quick log
 - Overall feeling (1-5), pain (0-10), energy (1-5), bleeding (none, spotting, light, medium, heavy) and a free-text note.
 - The pain slider changes color from sage to honey to terracotta to deep berry as it moves.
-- **Talk it out:** a breathing mic orb that uses the browser's Web Speech API. Rings ripple with your voice volume. Typing always works as a fallback.
+- **Talk it out:** a breathing mic orb that uses the browser's Web Speech API (English or Hindi). Speech is added to what you already typed. Typing always works as a fallback.
+- Log a day you missed with the **Logging for** date, and delete any entry that is wrong.
 
 ### AI symptom extraction
 - Your note becomes tagged symptoms with body area, side, severity and confidence, for example `pelvic pain · left · 7/10`.
 - Tags pop in one by one. Every tag can be removed.
-- If the AI call fails, the log is still saved and tagged later.
-- Without an API key, a simple offline keyword extractor keeps the app working.
+- Without an API key, with no network, or if the AI call fails, a keyword extractor on your side tags the note. It understands "no cramps" and "not pregnant".
 
 ### Patterns and insights
 - **Timeline:** daily cards with cycle-day badges and symptom chips. Filter by symptom.
@@ -86,6 +86,8 @@ Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brie
 - Pick a date range, a reason for the visit, what you have tried and your top concern.
 - Get a one-page brief: reason for visit, key symptoms table, cycle-linked patterns, impact on daily life, treatments tried and suggested questions.
 - A 4-step wizard with a live preview. **Download a real PDF**, print it, or copy it as text.
+- **Pain by day:** a small chart of every day in the range, with period starts marked, so the pattern is visible in seconds.
+- **In my own words:** up to three notes from the worst days. You can switch this off, and notes that mention self-harm are never included.
 - Footer on every brief: *"Patient-reported log generated with Heard. Not a diagnosis."*
 
 ### Advocate mode
@@ -102,7 +104,7 @@ Log in seconds  ->  AI tags the symptoms  ->  Patterns appear  ->  One-page brie
 A big-type summary of your top symptoms, pattern, impact and three questions, made to show on your phone across the desk. Opens from the Brief page.
 
 ### Settings
-Light and dark theme, add a new period start date, **load demo data**, **export all data as JSON**, and **delete everything**.
+Light and dark theme (follows your system until you choose), add or remove period start dates, **load or remove demo data** (your own entries are kept), **export to JSON**, **restore from an export**, and **delete everything**.
 
 ## Safety
 
@@ -122,7 +124,8 @@ When a signal appears, Heard shows a calm banner that recommends urgent medical 
 ## Privacy
 
 - All logs live in your browser (IndexedDB). There is no account and no server database.
-- Only the text of one note is sent to the AI service. Never your name or identity.
+- With an AI key set, two things are sent to Google Gemini: the text of the note being tagged, and the summary sentences on Insights (symptom names and counts) to be reworded. No account or name is attached, but a note contains whatever you type in it.
+- Voice typing uses the browser's speech service, which in some browsers sends audio to the browser maker.
 - The AI key stays on the server in an environment variable and is never sent to the browser.
 - You can export or delete everything at any time in Settings.
 
@@ -139,11 +142,11 @@ The key design rule: **the AI never invents numbers.**
                                                    |
                                                    v
                                      /api/phrase-insights (AI)
-                              rewrites the wording only. If any number
-                              changes, the rewrite is thrown away.
+                              rewrites the wording only. If a number, side or
+                              symptom changes, the rewrite is thrown away.
 ```
 
-- **Extraction** (`app/api/extract`): the prompt forbids diagnosing and inventing symptoms. The reply is validated with Zod.
+- **Extraction** (`app/api/extract`): the prompt forbids diagnosing and inventing symptoms. The reply is validated with Zod. If the AI fails twice, the keyword extractor is used.
 - **Insights** (`lib/insights.ts`): symptom frequency, average severity, cycle alignment (symptom present within 3 days before to 2 days after the period start, in at least 60% of cycles), side bias and days affected are all computed in code.
 - **Phrasing** (`app/api/phrase-insights`): the AI only rewords. A guard checks that every number from the original sentence survives. If not, the original sentence is used.
 - **Brief**: built from the computed stats and your answers. No AI is needed to produce it.

@@ -33,13 +33,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen md:pl-60">
       <a href="#main" className="sr-only z-30 rounded-full bg-primary px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      <nav aria-label="Main" className="fixed bottom-0 left-0 right-0 z-20 flex justify-around border-t border-line bg-surface/95 px-2 py-2 backdrop-blur md:inset-y-0 md:right-auto md:w-60 md:flex-col md:justify-start md:gap-1 md:border-r md:border-t-0 md:p-5">
+      <nav aria-label="Main" className="fixed bottom-0 left-0 right-0 z-20 flex justify-around border-t border-line bg-surface/95 px-1 py-2 backdrop-blur md:inset-y-0 md:right-auto md:w-60 md:flex-col md:justify-start md:gap-1 md:border-r md:border-t-0 md:p-5">
         <Link href="/" className="mb-6 hidden px-3 font-display text-3xl md:block">Heard<span className="text-accent">.</span></Link>
         {tabs.map(({ href, key, icon: Icon }) => {
           const active = path === href;
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-xs md:flex-row md:gap-3 md:px-4 md:py-2.5 md:text-[15px] ${active ? "bg-primary/10 text-primary" : "text-muted hover:text-ink"}`}>
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[11px] sm:text-xs md:flex-none md:flex-row md:gap-3 md:px-4 md:py-2.5 md:text-[15px] ${active ? "bg-primary/10 text-primary" : "text-muted hover:text-ink"}`}>
               <Icon size={20} strokeWidth={1.5} aria-hidden /> {tr(key, lang)}
             </Link>
           );

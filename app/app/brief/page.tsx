@@ -27,7 +27,7 @@ export default function Brief() {
 
   const saved: string[] = JSON.parse(localStorage.getItem("heard.savedScripts") ?? "[]");
   const b = buildBrief(logs, cycles, a, saved);
-  const set = (k: keyof Answers, v: string) => setA({ ...a, [k]: v });
+  const set = (k: "from" | "to" | "reason" | "tried" | "concern", v: string) => setA({ ...a, [k]: v });
   const field = "mt-2 w-full min-w-0 rounded-2xl border border-line bg-surface px-3 py-2.5 text-base";
   const last = step === STEPS.length - 1;
 
@@ -61,6 +61,7 @@ export default function Brief() {
               {step === 1 && <><label className="sr-only" htmlFor="reason">Reason for visit</label><textarea id="reason" rows={3} value={a.reason} onChange={(e) => set("reason", e.target.value)} placeholder="Painful periods for five years" className={field} /></>}
               {step === 2 && <><label className="sr-only" htmlFor="tried">What you tried</label><textarea id="tried" rows={3} value={a.tried} onChange={(e) => set("tried", e.target.value)} placeholder="Ibuprofen and a heating pad, partial relief" className={field} /></>}
               {step === 3 && <><label className="sr-only" htmlFor="concern">Top concern</label><textarea id="concern" rows={3} value={a.concern} onChange={(e) => set("concern", e.target.value)} placeholder="I want to know why the pain is so severe" className={field} /></>}
+              {step === 3 && <label className="mt-3 flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={a.includeQuotes !== false} onChange={(e) => setA({ ...a, includeQuotes: e.target.checked })} /><span>Include a few of my own notes from the worst days. Read the preview before you share it.</span></label>}
             </motion.div>
           </AnimatePresence>
           <div className="mt-6 flex items-center justify-between">

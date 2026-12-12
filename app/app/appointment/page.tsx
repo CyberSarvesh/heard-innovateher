@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { daysAgo } from "@/lib/date";
 import { buildBrief } from "@/lib/brief";
 import { cap } from "@/lib/insights";
+import PainStrip from "@/components/PainStrip";
 
 // Big-type summary to show on a phone across the desk. Light colors on purpose, like paper.
 export default function Appointment() {
@@ -34,6 +35,7 @@ export default function Appointment() {
         <section className="mx-auto mt-4 max-w-2xl rounded-card p-8" style={{ background: "#fff", color: "#2a1f2d" }} aria-label="Summary to show my doctor">
           <p className="font-display text-sm" style={{ color: "#6e6170" }}>Heard<span style={{ color: "#e07a5f" }}>.</span> · last {days} days · {b.daysLogged} days logged</p>
           <h1 className="mt-2 text-4xl leading-tight md:text-5xl">What I would like you to know</h1>
+          <div className="mt-6"><PainStrip days={b.days} /><p className="text-sm" style={{ color: "#6e6170" }}>Pain by day. Triangles mark period starts.</p></div>
           <ul className="mt-6 space-y-4">
             {top.map((s) => (
               <li key={s.name} className="flex items-baseline justify-between gap-4 border-b pb-3" style={{ borderColor: "#eadfd6" }}>
