@@ -22,3 +22,15 @@ describe("red flags: must NOT catch", () => {
   it("pad mentioned lightly", () => expect(f("changed my pad, light flow", 2, "none")).toEqual([]));
   it("feeling faint-hearted phrase", () => expect(f("not for the fainthearted, but ok today")).toEqual([]));
 });
+
+describe("red flags: negations and everyday phrasing", () => {
+  it("period started hours ago is not heavy bleeding", () => expect(f("my period started 2 hours ago")).toEqual([]));
+  it("long nap on period is not heavy bleeding", () => expect(f("slept 12 hours, period cramps all day")).toEqual([]));
+  it("no fever", () => expect(f("bad cramps but no fever", 7)).toEqual([]));
+  it("definitely not pregnant", () => expect(f("definitely not pregnant, just cramps", 8)).toEqual([]));
+  it("didn't faint", () => expect(f("felt awful but didn't faint")).toEqual([]));
+  it("still catches a later, real mention", () => expect(f("no fever yesterday. today I have a fever", 7)).toContain("pain_fever"));
+  it("changing hourly", () => expect(f("changing my tampon every hour")).toContain("heavy_bleeding"));
+  it("going through a pad an hour", () => expect(f("going through a pad an hour")).toContain("heavy_bleeding"));
+  it("curly apostrophe from a phone", () => expect(f("I don’t want to be here")).toContain("self_harm"));
+});
