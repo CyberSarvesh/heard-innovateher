@@ -1,3 +1,4 @@
+import { cycleColumns } from "../lib/heatmap";
 import { describe, it, expect } from "vitest";
 import { band, heatSummary } from "../lib/heatmap";
 import { phaseForDay } from "../lib/cycle";
@@ -31,4 +32,10 @@ describe("heatSummary", () => {
     expect(s?.phase).toBe("period");
   });
   it("ignores logs before the first cycle", () => expect(heatSummary([log("2025-12-30", 9)], cycles)).toBeNull());
+});
+
+describe("heatmap width", () => {
+  const at = (...d: string[]) => d.map((startDate, i) => ({ id: `${i}`, startDate }));
+  it("fits a 35-day cycle", () => expect(cycleColumns([], at("2026-01-01", "2026-02-05"))).toBe(35));
+  it("does not stretch for a missed period entry", () => expect(cycleColumns([], at("2026-01-01", "2026-03-20"))).toBe(28));
 });

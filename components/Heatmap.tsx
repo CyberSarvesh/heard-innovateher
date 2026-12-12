@@ -3,11 +3,10 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import type { Log, Cycle } from "@/lib/types";
 import { averageLength, phaseForDay, type Phase } from "@/lib/cycle";
-import { BANDS, band, heatSummary } from "@/lib/heatmap";
+import { BANDS, band, heatSummary, cycleColumns } from "@/lib/heatmap";
 import { todayISO } from "@/lib/db";
 
 const DAY = 86400000;
-const COLS = 29;
 const t = (s: string) => new Date(s + "T00:00:00Z").getTime();
 export const painFill = (p: number | undefined) => band(p).color;
 
@@ -23,6 +22,7 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
   const sorted = [...cycles].sort((a, b) => a.startDate.localeCompare(b.startDate));
   const { length } = averageLength(cycles);
   const today = todayISO();
+  const COLS = cycleColumns(logs, cycles);
   const sum = heatSummary(logs, cycles);
   const [peek, setPeek] = useState<string | null>(null);
   const peekLogs = peek ? logs.filter((l) => l.date === peek) : [];
@@ -46,7 +46,7 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
         </p>
       )}
       <div className="overflow-x-auto pb-2">
-        <div className="min-w-[760px] sm:min-w-[640px]" role="group" aria-label="Cycle heatmap: each row is one cycle, each square is one day, coloured by pain">
+        <div style={{ minWidth: 90 + COLS * 23 }} role="group" aria-label="Cycle heatmap: each row is one cycle, each square is one day, coloured by pain">
           <div className="grid items-end gap-x-2" style={{ gridTemplateColumns: "84px 1fr" }}>
             <span />
             <div>
@@ -64,11 +64,14 @@ export default function Heatmap({ logs, cycles, onSelect }: { logs: Log[]; cycle
             </div>
             {sorted.map((c, r) => {
               const s = t(c.startDate);
+              // A row ends where the next cycle begins, so no day is drawn twice.
+              const next = sorted[r + 1];
+              const rowDays = next ? Math.min(COLS, Math.round((t(next.startDate) - s) / DAY)) : COLS;
               return (
                 <motion.div key={c.id} className="contents" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: r * 0.06 }}>
                   <span className="py-1 pr-1 text-right text-xs leading-tight text-muted">{fmt(c.startDate)}<br /><span className="text-[10px]">cycle {r + 1}</span></span>
                   <div className="my-[2px] grid gap-[3px]" style={grid}>
-                    {Array.from({ length: COLS }, (_, d) => {
+                    {Array.from({ length: rowDays }, (_, d) => {
                       const date = new Date(s + d * DAY).toISOString().slice(0, 10);
                       const future = date > today, p = maxByDate.get(date), b = band(p);
                       const label = `${fmt(date)}, cycle day ${d + 1}: ${future ? "not yet" : p == null ? "no log" : `pain ${p} of 10, ${b.key}`}`;
