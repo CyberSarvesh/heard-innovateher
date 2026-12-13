@@ -13,9 +13,9 @@ Many women wait years for a diagnosis of conditions such as endometriosis, PCOS 
 ## What it does
 
 - **Quick log.** Feeling, pain, energy, flow and a note, by voice or typing, in a few seconds.
-- **Symptom tags.** A note such as "cramps again, worse on the left, skipped class" becomes editable tags. If no AI key is set, the app says tags are pending and still saves the log.
+- **Symptom tags.** A note such as "cramps again, worse on the left, skipped class" becomes editable tags. With no AI key or no network, a keyword extractor tags the note, so the app always works.
 - **Patterns.** A cycle heatmap with phase labels and a plain sentence ("Your pain is usually highest around day 3"), a body map, a report card and a "What changed lately" card.
-- **One-page brief.** A printable and downloadable PDF for the appointment.
+- **One-page brief.** A printable and downloadable PDF with a pain-by-day chart and, if you choose, your own words from the worst days.
 - **Advocate mode.** Scripts and practice for when you feel dismissed.
 - **Appointment mode.** A big-type summary to show on a phone.
 - **Safety.** Rule-based red-flag checks that point to urgent care. They are keyword based and will miss unusual wording.
@@ -23,7 +23,7 @@ Many women wait years for a diagnosis of conditions such as endometriosis, PCOS 
 
 ## How we built it
 
-Next.js 15, TypeScript, Tailwind and Framer Motion. All logs live in the browser (IndexedDB through Dexie). There is no account. The only network call is the optional note-tagging request. The pattern maths, safety rules and brief are plain tested code, not AI output. 110+ automated tests.
+Next.js 15, TypeScript, Tailwind and Framer Motion. All logs live in the browser (IndexedDB through Dexie). There is no account. With no AI key, no health data leaves the browser apart from what its speech service does for voice typing. With a key, note text and summary sentences go to Google Gemini. The pattern maths, safety rules and brief are plain tested code, not AI output. 160+ automated tests.
 
 ## Challenges
 

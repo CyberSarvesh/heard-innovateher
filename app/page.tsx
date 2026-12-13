@@ -2,6 +2,10 @@ import Link from "next/link";
 import { Mic, LineChart, FileText, Lock } from "lucide-react";
 import DismissedStrip from "@/components/DismissedStrip";
 import WhyItMatters from "@/components/WhyItMatters";
+import PainStrip from "@/components/PainStrip";
+import { buildDemoData } from "@/lib/demoData";
+import { buildBrief } from "@/lib/brief";
+import { cap } from "@/lib/insights";
 
 const features = [
   { icon: Mic, t: "Just talk", d: "Say it the way you would to a friend. Heard turns it into tagged symptoms you can edit." },
@@ -10,6 +14,8 @@ const features = [
 ];
 
 export default function Landing() {
+  const demo = buildDemoData();
+  const sample = buildBrief(demo.logs, demo.cycles, { from: "0000-00-00", to: demo.logs[demo.logs.length - 1].date, reason: "", tried: "", concern: "" });
   return (
     <main className="relative mx-auto max-w-5xl overflow-hidden px-6 py-16">
       <div className="blob -right-24 -top-10 h-96 w-96 bg-primary" /><div className="blob -left-24 top-72 h-80 w-80 bg-accent" />
@@ -24,12 +30,16 @@ export default function Landing() {
             <Link className="btn btn-ghost" href="/app/settings?demo=1&tour=1">Take the 60-second tour</Link>
           </div>
         </div>
-        <div aria-hidden className="card rotate-3 bg-white p-6 text-[#2a1f2d]" style={{ background: "#fff", color: "#2a1f2d" }}>
+        {/* The real brief built from the demo data, so this card can never drift from what the app shows. */}
+        <div aria-hidden className="card rotate-2 p-6 md:rotate-3" style={{ background: "#fff", color: "#2a1f2d" }}>
           <p className="font-display text-lg">Doctor visit brief</p>
-          <div className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between border-t border-[#eadfd6] pt-2"><span>Pelvic pain</span><span className="num">27 days · avg 7.8/10</span></div>
-            <div className="flex justify-between border-t border-[#eadfd6] pt-2"><span>Fatigue</span><span className="num">19 days · avg 5.2/10</span></div>
-            <p className="pt-2 text-xs text-[#6e6170]">Appeared 3 days before to 2 days after period start in 3 of 3 cycles.</p>
+          <p className="text-xs text-[#6e6170]">Priya, 3 months, demo data</p>
+          <div className="mt-3"><PainStrip days={sample.days} dates={false} /></div>
+          <div className="mt-2 space-y-2 text-sm">
+            {sample.stats.filter((s) => s.name === "pelvic pain" || s.name === "fatigue").map((s) => (
+              <div key={s.name} className="flex justify-between border-t border-[#eadfd6] pt-2"><span>{cap(s.name)}</span><span className="num">{s.days} days · avg {s.avgSeverity}/10</span></div>
+            ))}
+            <p className="pt-2 text-xs text-[#6e6170]">{sample.patterns[0]}</p>
           </div>
         </div>
       </section>

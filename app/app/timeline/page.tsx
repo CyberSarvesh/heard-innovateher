@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
 import { cycleDay } from "@/lib/insights";
 import Chips from "@/components/Chips";
+import DeleteEntry from "@/components/DeleteEntry";
 import Link from "next/link";
 
 export default function Timeline() {
@@ -36,6 +37,7 @@ export default function Timeline() {
                 </div>
                 {l.note && <p className="mt-2 italic text-muted">“{l.note}”</p>}
                 {l.symptoms.length > 0 && <div className="mt-3"><Chips symptoms={l.symptoms} /></div>}
+                <DeleteEntry id={l.id} date={l.date} />
               </li>
             );
           })}

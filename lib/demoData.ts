@@ -1,4 +1,5 @@
 import type { Log, Cycle, Symptom, Bleeding } from "./types";
+import { localISO } from "./date";
 
 const DAY = 86400000;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -28,10 +29,9 @@ const sym = (name: string, bodyArea: Symptom["bodyArea"], severity: number, side
 export function buildDemoData(): { logs: Log[]; cycles: Cycle[] } {
   const logs: Log[] = [];
   const cycles: Cycle[] = [];
-  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const today = new Date(localISO() + "T00:00:00Z");
   const CYCLE = 29;
   const total = CYCLE * 3;
-  const missed = new Set([1, 2, 31, 60]); // 4 missed school days (by day-in-cycle offsets across cycles)
   let n = 0;
   for (let c = 0; c < 3; c++) {
     const start = new Date(today.getTime() - (total - c * CYCLE - 1) * DAY);
@@ -66,7 +66,6 @@ export function buildDemoData(): { logs: Log[]; cycles: Cycle[] } {
       pain = Math.max(pain, 5);
     }
     const bleeding: Bleeding = d <= 4 ? (d === 0 ? "medium" : d < 3 ? "heavy" : "light") : "none";
-    const missedSchool = inWindow && pain >= 8 && missed.has(n % 61 === 0 ? 1 : 99) ? true : false;
     logs.push({
       id: `demo${n++}`,
       date: iso(date),
@@ -76,26 +75,38 @@ export function buildDemoData(): { logs: Log[]; cycles: Cycle[] } {
       bleeding,
       note,
       symptoms,
-      impact: { missedSchool },
+      impact: { missedSchool: false, cancelledPlans: /cancelled plans/.test(note) },
       redFlags: [],
       createdAt: date.getTime(),
     });
   }
-  // Guarantee exactly 4 missed school days: pick the 4 worst-pain days spread across cycles.
-  logs.forEach((l) => (l.impact = { ...l.impact, missedSchool: false }));
+  // Exactly 4 missed school days: worst-pain days spread across the three cycles.
   const bad = logs.filter((l) => l.pain >= 8);
   const step = Math.max(1, Math.floor(bad.length / 4));
-  const worst = [0, 1, 2, 3].map((k) => bad[Math.min(bad.length - 1, k * step)]);
-  worst.forEach((l) => (l.impact = { missedSchool: true }));
+  [0, 1, 2, 3].forEach((k) => (bad[Math.min(bad.length - 1, k * step)].impact!.missedSchool = true));
   return { logs, cycles };
 }
 
-export async function loadDemoData() {
+export const isDemo = (id: string) => id.startsWith("demo") || /^cy\d$/.test(id);
+
+/** Ask before mixing demo data into a real diary. Returns false if the user says no. */
+export async function loadDemoData(ask: (message: string) => boolean = (m) => window.confirm(m)): Promise<boolean> {
   const { db } = await import("./db");
+  const real = (await db.logs.toCollection().primaryKeys()).filter((id) => !isDemo(id)).length;
+  if (real && !ask(`You have ${real} of your own ${real === 1 ? "entry" : "entries"} on this device. Add the demo data next to them? Your entries are kept, and you can remove the demo data later.`)) return false;
   const { logs, cycles } = buildDemoData();
-  await db.logs.clear();
-  await db.cycles.clear();
-  await db.logs.bulkAdd(logs);
-  await db.cycles.bulkAdd(cycles);
+  await db.transaction("rw", db.logs, db.cycles, async () => {
+    await removeDemoData();
+    await db.logs.bulkPut(logs);
+    await db.cycles.bulkPut(cycles);
+  });
   localStorage.setItem("heard.onboarded", "1");
+  return true;
+}
+
+/** Removes only the demo rows. Your own entries stay. */
+export async function removeDemoData() {
+  const { db } = await import("./db");
+  await db.logs.filter((l) => isDemo(l.id)).delete();
+  await db.cycles.filter((c) => isDemo(c.id)).delete();
 }

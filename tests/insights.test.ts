@@ -36,3 +36,16 @@ describe("insights", () => {
     expect(computeFacts(rare, cycles).some((f) => f.id.startsWith("align"))).toBe(false);
   });
 });
+
+describe("counts are days, not entries", () => {
+  const entry = (id: string, pain: number) => ({
+    id, date: "2026-03-01", feeling: 3 as const, pain, energy: 3 as const, bleeding: "none" as const,
+    symptoms: [{ name: "pelvic pain", severity: pain, confidence: 1 }], impact: { missedSchool: true }, redFlags: [], createdAt: 1,
+  });
+  const two = [entry("a", 8), entry("b", 9)];
+
+  it("counts one symptom day and keeps the worst severity", () =>
+    expect(symptomStats(two)[0]).toMatchObject({ days: 1, maxSeverity: 9, avgSeverity: 9 }));
+  it("counts one missed school day", () => expect(daysAffected(two).school).toBe(1));
+  it("says 1 of 1 logged days", () => expect(computeFacts(two, []).find((f) => f.id === "high")?.text).toContain("on 1 of 1 logged days"));
+});

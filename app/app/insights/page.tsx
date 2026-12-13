@@ -22,8 +22,8 @@ export default function Insights() {
   const key = facts.map((f) => f.text).join("|");
   useEffect(() => {
     if (!facts.length) return;
-    fetch("/api/phrase-insights", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facts }) })
-      .then((r) => r.json()).then((d) => setPhrased(facts.map((f) => ({ ...f, text: d.facts.find((x: Fact) => x.id === f.id)?.text ?? f.text }))))
+    fetch("/api/phrase-insights", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facts, names: symptomStats(logs ?? []).map((s) => s.name) }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error()))).then((d) => setPhrased(facts.map((f) => ({ ...f, text: d.facts.find((x: Fact) => x.id === f.id)?.text ?? f.text }))))
       .catch(() => setPhrased(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

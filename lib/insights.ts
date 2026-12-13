@@ -7,30 +7,30 @@ const t = (s: string) => new Date(s + "T00:00:00Z").getTime();
 export type SymptomStat = { name: string; days: number; avgSeverity: number; maxSeverity: number };
 export type Fact = { id: string; text: string; stat: string };
 
+/** One row per symptom. Counts days, so two entries on the same day count once. */
 export function symptomStats(logs: Log[]): SymptomStat[] {
-  const m = new Map<string, number[]>();
+  const m = new Map<string, Map<string, number>>(); // name -> date -> worst severity that day
   for (const l of logs) {
-    const seen = new Set<string>();
     for (const s of l.symptoms) {
-      if (seen.has(s.name)) continue;
-      seen.add(s.name);
-      m.set(s.name, [...(m.get(s.name) ?? []), s.severity ?? l.pain]);
+      const days = m.get(s.name) ?? new Map<string, number>();
+      days.set(l.date, Math.max(days.get(l.date) ?? 0, s.severity ?? l.pain));
+      m.set(s.name, days);
     }
   }
   return [...m.entries()]
-    .map(([name, v]) => ({
-      name, days: v.length,
-      avgSeverity: Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10,
-      maxSeverity: Math.max(...v),
-    }))
+    .map(([name, days]) => {
+      const v = [...days.values()];
+      return { name, days: v.length, avgSeverity: Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10, maxSeverity: Math.max(...v) };
+    })
     .sort((a, b) => b.days - a.days);
 }
 
 export function daysAffected(logs: Log[]) {
+  const count = (keep: (l: Log) => boolean | undefined) => new Set(logs.filter(keep).map((l) => l.date)).size;
   return {
-    school: logs.filter((l) => l.impact?.missedSchool).length,
-    work: logs.filter((l) => l.impact?.missedWork).length,
-    cancelled: logs.filter((l) => l.impact?.cancelledPlans).length,
+    school: count((l) => l.impact?.missedSchool),
+    work: count((l) => l.impact?.missedWork),
+    cancelled: count((l) => l.impact?.cancelledPlans),
   };
 }
 
@@ -79,8 +79,9 @@ export function computeFacts(logs: Log[], cycles: Cycle[]): Fact[] {
   }
   const d = daysAffected(logs);
   if (d.school + d.work > 0) facts.push({ id: "impact", text: `You missed ${d.school} school day(s) and ${d.work} work day(s) because of symptoms.`, stat: `${d.school + d.work} days` });
-  const highPain = logs.filter((l) => l.pain >= 7).length;
-  if (highPain) facts.push({ id: "high", text: `Pain was 7/10 or higher on ${highPain} of ${logs.length} logged days.`, stat: `${highPain} days` });
+  const loggedDays = new Set(logs.map((l) => l.date)).size;
+  const highPain = new Set(logs.filter((l) => l.pain >= 7).map((l) => l.date)).size;
+  if (highPain) facts.push({ id: "high", text: `Pain was 7/10 or higher on ${highPain} of ${loggedDays} logged days.`, stat: `${highPain} days` });
   return facts.slice(0, 5);
 }
 

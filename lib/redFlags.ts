@@ -1,5 +1,6 @@
 // Deterministic safety checks. No AI involved.
 import type { Bleeding } from "./types";
+import { says } from "./says";
 
 export type RedFlagInput = { note?: string; pain: number; bleeding: Bleeding };
 
@@ -12,22 +13,26 @@ export const RED_FLAG_MESSAGES: Record<string, string> = {
   self_harm: "You are not alone. If you are thinking of harming yourself, please reach out to someone now. You can find a free helpline in your country at findahelpline.com.",
 };
 
-const has = (t: string, re: RegExp) => re.test(t);
+const SOAKED = /\bsoak(ed|ing|s)?\s+(through\s+)?((a|an|my|the|one|two|\d+)\s+)?(\w+\s+)?(pad|tampon)s?\b/;
+const HOURLY = /\b(every|each|an|per)\s+(1\s*|one\s+|2\s*|two\s+)?(hour|hr)s?\b(?!\s+ago)|\bhourly\b/;
+// "Hourly" only matters next to changing, soaking or filling a pad or tampon.
+const CHANGING = /\b(soak\w*|chang\w*|fill\w*|go(ing|es)? through|went through|bleeding through)\b/;
+const PRODUCT = /\b(pads?|tampons?|cups?|bleed(ing)?|blood)\b/;
 
 export function checkRedFlags({ note = "", pain, bleeding }: RedFlagInput): string[] {
-  const t = note.toLowerCase();
+  // Phone keyboards type curly apostrophes, so "don’t" must read like "don't".
+  const t = note.toLowerCase().replace(/[‘’]/g, "'");
   const flags: string[] = [];
-  const hourly = /(every|each)\s+(hour|1\s*hour|hr)|hourly|(1|one|2|two)\+?\s*hours?/;
-  const bleedWord = /\b(pad|pads|tampon|tampons|bleed(ing)?|period|flow|blood)\b/;
   if (
-    has(t, /soak(ed|ing)?\s+(through\s+)?(a\s+|my\s+)?(pad|tampon)/) ||
-    (has(t, hourly) && has(t, bleedWord)) ||
-    (bleeding === "heavy" && has(t, /soak|flood|clots/))
+    says(t, SOAKED) ||
+    (says(t, HOURLY) && CHANGING.test(t) && PRODUCT.test(t)) ||
+    (bleeding === "heavy" && says(t, /\b(soak\w*|flood\w*|clots?)\b/))
   ) flags.push("heavy_bleeding");
-  if (has(t, /\b(faint(ed|ing)?|passed out|blacked out)\b/)) flags.push("fainting");
-  if (pain >= 9 && has(t, /\bsudden(ly)?\b/)) flags.push("sudden_severe_pain");
-  if (pain >= 6 && has(t, /\bfever\b|high temperature/)) flags.push("pain_fever");
-  if (pain >= 7 && has(t, /pregnan|missed (my )?period and (a )?positive test/)) flags.push("pregnancy_severe_pain");
-  if (has(t, /(kill myself|end my life|want to die|hurt myself|harm myself|suicid|self[- ]harm|don'?t want to be here)/)) flags.push("self_harm");
+  if (says(t, /\b(faint(ed|ing)?|passed out|passing out|blacked out)\b/)) flags.push("fainting");
+  if (pain >= 9 && says(t, /\bsudden(ly)?\b/)) flags.push("sudden_severe_pain");
+  if (pain >= 6 && says(t, /\bfever(ish)?\b|\bhigh temperature\b/)) flags.push("pain_fever");
+  if (pain >= 7 && (says(t, /\bpregnan(t|cy)\b/) || /missed (my )?period and (a )?positive test/.test(t))) flags.push("pregnancy_severe_pain");
+  // Deliberately no negation check here: for self-harm, a false alarm is far cheaper than a miss.
+  if (/(kill(ing)? myself|end(ing)? (my life|it all)|want(ed)? to die|wanna die|hurt(ing)? myself|harm(ing)? myself|suicid|self[- ]harm|don'?t want to (be here|live|wake up))/.test(t)) flags.push("self_harm");
   return flags;
 }

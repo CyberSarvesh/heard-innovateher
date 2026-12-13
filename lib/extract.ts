@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { says } from "./says";
 
 export const BODY_AREAS = ["head", "chest", "abdomen", "pelvis", "lower_back", "breasts", "legs", "joints", "skin", "mind"] as const;
 
@@ -29,23 +30,30 @@ Patient text: """${note}"""`;
 
 /** Offline keyword fallback so the demo still works with no API key. */
 export function localExtract(note: string): Extracted {
-  const t = note.toLowerCase();
-  const side: "left" | "right" | undefined = /left/.test(t) ? "left" : /right/.test(t) ? "right" : undefined;
+  const t = note.toLowerCase().replace(/[‘’]/g, "'");
+  // "left class early" and "came back" are not body sides or back pain, so both need context.
+  const at = (side: string) => says(t, new RegExp(`\\b(on (the|my) ${side}|${side}[- ](side|sided|ovary|hip|pelvi\\w*|abdomen|lower)|(worse|pain|ache|hurts) ${side})\\b`));
+  const side = at("left") && at("right") ? "both" : at("left") ? "left" : at("right") ? "right" : undefined;
   const rules: [RegExp, string, (typeof BODY_AREAS)[number]][] = [
-    [/cramp|pelvic|period pain/, "pelvic pain", "pelvis"],
-    [/back/, "lower back pain", "lower_back"],
+    [/cramp|pelvi|period pain/, "pelvic pain", "pelvis"],
+    [/backache|\b(lower|my) back\b|\bback (pain|ache|hurts|is (killing|sore|aching))/, "lower back pain", "lower_back"],
     [/bloat/, "bloating", "abdomen"],
-    [/tired|fatigue|exhaust/, "fatigue", "mind"],
+    [/\btired\b|fatigue|exhaust|\bdrained\b/, "fatigue", "mind"],
     [/headache|migraine/, "headache", "head"],
-    [/nause/, "nausea", "abdomen"],
-    [/mood|anxious|irritab|sad/, "mood changes", "mind"],
-    [/breast/, "breast tenderness", "breasts"],
+    [/nause|\bthrow(ing)? up\b|\bvomit/, "nausea", "abdomen"],
+    [/\bmood|anxious|anxiety|irritab|\bsad\b|\bcrying\b/, "mood changes", "mind"],
+    [/breasts? (is |are |feel |feels )?(sore|tender|hurt)|(sore|tender) breast/, "breast tenderness", "breasts"],
+    [/\bdizz/, "dizziness", "head"],
   ];
-  const symptoms = rules.filter(([re]) => re.test(t)).map(([, name, bodyArea]) => ({
-    name, bodyArea, side: name === "pelvic pain" ? side : undefined, severity: undefined, triggers: undefined, confidence: 0.6,
+  const symptoms = rules.filter(([re]) => says(t, re)).map(([, name, bodyArea]) => ({
+    name, bodyArea, side: name === "pelvic pain" ? (side as "left" | "right" | "both" | undefined) : undefined, severity: undefined, triggers: undefined, confidence: 0.6,
   }));
   return {
     symptoms,
-    impact: { missedSchool: /skipped|missed (class|school|lecture)/.test(t) || undefined, missedWork: /missed work/.test(t) || undefined, cancelledPlans: /cancel/.test(t) || undefined },
+    impact: {
+      missedSchool: says(t, /\b(skipped|missed)\b[^.,;]{0,20}\b(class|school|lecture|lab|exam)\b/) || undefined,
+      missedWork: says(t, /\b(missed|skipped|left) (my )?(work|shift)\b|called in sick/) || undefined,
+      cancelledPlans: says(t, /\bcancel(l?ed)?\b/) || undefined,
+    },
   };
 }
