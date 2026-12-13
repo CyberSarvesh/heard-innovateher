@@ -16,6 +16,7 @@ Heard turns everyday symptom notes into a clear, one-page brief, so women walk i
 
 ## Contents
 
+1. [Screenshots](#screenshots)
 1. [The problem](#the-problem)
 2. [What Heard does](#what-heard-does)
 3. [Features](#features)
@@ -33,6 +34,20 @@ Heard turns everyday symptom notes into a clear, one-page brief, so women walk i
 15. [Sources](#sources)
 16. [AI disclosure](#ai-disclosure)
 17. [Disclaimer](#disclaimer)
+
+---
+
+## Screenshots
+
+All data shown is made-up demo data.
+
+| Landing | Patterns |
+|---|---|
+| ![Landing page with a sample doctor brief](docs/screenshots/landing.png) | ![Cycle heatmap and body map](docs/screenshots/insights.png) |
+
+| Doctor brief | On a phone |
+|---|---|
+| ![One-page brief with a pain-by-day chart](docs/screenshots/brief.png) | <img src="docs/screenshots/appointment-phone.png" alt="Big-type summary on a phone" width="260"> |
 
 ---
 
@@ -287,7 +302,7 @@ Honest list of what is and is not done:
 - [ ] Hindi covers only the navigation and Today screen; the safety messages are English only
 - [ ] The PDF font cannot draw Hindi text
 - [ ] `npm audit` reports a PostCSS issue inside Next 15. It concerns build-time CSS processing; the fix is a Next 16 upgrade, not done yet
-- [ ] Not deployed yet, and no screenshots in this README yet
+- [ ] Not deployed yet
 
 ## Demo script (about 2 minutes)
 
@@ -300,7 +315,7 @@ Honest list of what is and is not done:
 
 ## Roadmap
 
-- Deploy, add screenshots and a short demo GIF
+- Deploy, and link a short demo video
 - Safety messages and the rest of the app in Hindi, then Spanish
 - Edit an entry in place
 - Appointment reminder
