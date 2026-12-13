@@ -39,8 +39,8 @@ export default function Appointment() {
           <ul className="mt-6 space-y-4">
             {top.map((s) => (
               <li key={s.name} className="flex items-baseline justify-between gap-4 border-b pb-3" style={{ borderColor: "#eadfd6" }}>
-                <span className="font-display text-2xl md:text-3xl">{cap(s.name)}</span>
-                <span className="num text-right text-lg md:text-xl">{s.days} days<br /><span style={{ color: "#6e6170" }} className="text-base">avg {s.avgSeverity}/10 · up to {s.maxSeverity}/10</span></span>
+                <span className="min-w-0 font-display text-2xl md:text-3xl">{cap(s.name)}</span>
+                <span className="num shrink-0 text-right text-lg md:text-xl">{s.days} days<br /><span style={{ color: "#6e6170" }} className="text-base">avg {s.avgSeverity}/10<br />up to {s.maxSeverity}/10</span></span>
               </li>
             ))}
           </ul>

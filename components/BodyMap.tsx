@@ -43,7 +43,7 @@ export default function BodyMap({ logs }: { logs: Log[] }) {
         ))}
       </div>
       <svg viewBox="-110 0 450 420" className="mx-auto w-full max-w-[460px]" role="img"
-        aria-label={`Body map, ${view} view. ${shown.slice(0, 4).map((s) => `${NAME[s.area]}${s.side ? " " + s.side : ""}, ${s.n} entries`).join("; ") || "no entries yet"}`}>
+        aria-label={`Body map, ${view} view. ${shown.slice(0, 4).map((s) => `${NAME[s.area]}${s.side ? " " + s.side : ""}, ${s.n} days`).join("; ") || "no entries yet"}`}>
         <defs>
           <radialGradient id="glow"><stop offset="0" stopColor="#e07a5f" stopOpacity=".95" /><stop offset="0.5" stopColor="#e07a5f" stopOpacity=".45" /><stop offset="1" stopColor="#e07a5f" stopOpacity="0" /></radialGradient>
         </defs>

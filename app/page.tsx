@@ -17,7 +17,7 @@ export default function Landing() {
   const demo = buildDemoData();
   const sample = buildBrief(demo.logs, demo.cycles, { from: "0000-00-00", to: demo.logs[demo.logs.length - 1].date, reason: "", tried: "", concern: "" });
   return (
-    <main className="relative mx-auto max-w-5xl overflow-hidden px-6 py-16">
+    <main className="relative mx-auto max-w-5xl px-6 py-16">
       <div className="blob -right-24 -top-10 h-96 w-96 bg-primary" /><div className="blob -left-24 top-72 h-80 w-80 bg-accent" />
       <p className="relative font-display text-3xl">Heard<span className="text-accent">.</span></p>
       <section className="relative mt-16 grid items-center gap-12 md:grid-cols-2">
